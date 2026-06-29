@@ -13,6 +13,7 @@ import {
   getCharacterCustomProfileImageUrl,
   getCharacterProfileImageUrl,
   getCharacterSeasonProfileImageUrl,
+  getCharacterVoiceUrl,
   getPicUrl,
   getStickerImageUrl
 } from '~/utils/assets';
@@ -45,7 +46,7 @@ function StickerArtwork({ id, name }: { id: number; name: string | null }) {
 
 export function Page() {
   const { t } = useTranslation();
-  const { character, cards, stickers, seasonProfiles, customProfiles } = useData<PageData>();
+  const { character, cards, stickers, seasonProfiles, customProfiles, voiceFiles } = useData<PageData>();
 
   if (!character) {
     return (
@@ -116,6 +117,11 @@ export function Page() {
                       <Box px="4" py="2" borderRadius="full" bg="bg.subtle">
                         <Text fontWeight="bold">{stickers.length} {t('stickers', 'Stickers')}</Text>
                       </Box>
+                      {voiceFiles.length > 0 && (
+                        <Box px="4" py="2" borderRadius="full" bg="bg.subtle">
+                          <Text fontWeight="bold">{voiceFiles.length} {t('voices', 'Voices')}</Text>
+                        </Box>
+                      )}
                     </HStack>
                     {character.introduction ? (
                       <Text maxW="3xl" color="fg.muted">
@@ -135,6 +141,9 @@ export function Page() {
               <Tabs.Trigger value="cards">{t('cards', 'Cards')}</Tabs.Trigger>
               <Tabs.Trigger value="profiles">{t('profiles', 'Profiles')}</Tabs.Trigger>
               <Tabs.Trigger value="stickers">{t('stickers', 'Stickers')}</Tabs.Trigger>
+              {voiceFiles.length > 0 && (
+                <Tabs.Trigger value="voices">{t('voices', 'Voices')}</Tabs.Trigger>
+              )}
             </Tabs.List>
 
             <Tabs.Content value="cards">
@@ -270,6 +279,47 @@ export function Page() {
                 ))}
               </Grid>
             </Tabs.Content>
+
+            {voiceFiles.length > 0 && (
+              <Tabs.Content value="voices">
+                <Stack gap="6" pt="4">
+                  {voiceFiles.length > 0 && (
+                    <Stack gap="4">
+                      {Object.entries(
+                        voiceFiles.reduce<Record<string, typeof voiceFiles>>((acc, v) => {
+                          (acc[v.category] ??= []).push(v);
+                          return acc;
+                        }, {})
+                      ).map(([category, files]) => (
+                        <Stack key={category} gap="2">
+                          <Text fontSize="lg" fontWeight="semibold" textTransform="capitalize">
+                            {category.replace(/(\d+)$/, ' $1')}
+                          </Text>
+                          {files.map((voice) => (
+                            <HStack
+                              key={voice.name}
+                              borderRadius="md"
+                              borderWidth="1px"
+                              p="3"
+                              gap="3"
+                              justifyContent="space-between"
+                            >
+                              <Text fontSize="sm" fontWeight="medium" minW="0" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                                {voice.name.replace(/^vo_chara_m\d+_/, '').replace(/^vo_title_publish_m\d+_/, 'title_')}
+                              </Text>
+                              <audio controls src={getCharacterVoiceUrl(character.id, voice.name)} style={{ flexShrink: 0 }}>
+                                Audio not supported
+                              </audio>
+                            </HStack>
+                          ))}
+                        </Stack>
+                      ))}
+                    </Stack>
+                  )}
+
+                </Stack>
+              </Tabs.Content>
+            )}
           </Tabs.Root>
         </Box>
       </Stack>

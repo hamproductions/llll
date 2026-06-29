@@ -15,6 +15,8 @@ import {
 import { getDrizzleDb } from '~/utils/database';
 import { filterReleasedContent } from '~/utils/release';
 import { getCharacterDisplayName } from '~/utils/game';
+import * as fs from 'fs';
+import * as path from 'path';
 
 export { data };
 
@@ -184,13 +186,28 @@ async function data(pageContext: PageContext) {
     customLabelSet.has(`image_prof_custom_${card.id}`)
   );
 
+  const voiceDir = path.join(process.cwd(), 'data/characters', String(characterId), 'voice');
+  let voiceFiles: { name: string; category: string }[] = [];
+  try {
+    voiceFiles = fs
+      .readdirSync(voiceDir)
+      .filter((f: string) => f.endsWith('.webm'))
+      .map((f: string) => {
+        const base = f.replace('.webm', '');
+        const match = base.match(/_([a-z]+\d*)_\d+$/);
+        return { name: base, category: match?.[1] ?? 'other' };
+      })
+      .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name));
+  } catch {}
+
   return {
     character,
     songs,
     cards,
     stickers: stickerRows,
     seasonProfiles: seasonRows,
-    customProfiles
+    customProfiles,
+    voiceFiles
   };
 }
 

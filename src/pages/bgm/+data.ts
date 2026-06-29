@@ -13,9 +13,10 @@ const homeSetNames: Record<string, string> = {
   '3010041-3010042': 'Winter'
 };
 
-const CATEGORY_ORDER = ['home', 'story', 'quest', 'gacha', 'collection', 'with', 'fes', 'rhythm', 'title', 'other'] as const;
+const CATEGORY_ORDER = ['home', 'preview', 'story', 'quest', 'gacha', 'collection', 'with', 'fes', 'rhythm', 'title', 'other'] as const;
 const CATEGORY_LABELS: Record<string, string> = {
   home: 'Home',
+  preview: 'Preview',
   story: 'Story',
   quest: 'Quest',
   gacha: 'Gacha',
@@ -29,6 +30,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 function classifyBgm(filename: string): string {
   if (filename.startsWith('bgm_home_')) return 'home';
+  if (filename.startsWith('bgm_preview_')) return 'preview';
   if (filename.startsWith('bgm_adv_')) return 'story';
   if (filename.startsWith('bgm_quest_')) return 'quest';
   if (filename.startsWith('bgm_gacha_')) return 'gacha';
@@ -96,7 +98,7 @@ async function data() {
       }[];
 
     const allBgmFiles = audioFiles
-      .filter((f) => f.endsWith('.wav') && !f.startsWith('bgm_live_') && !f.startsWith('bgm_preview_') && !f.startsWith('bgm_home_'))
+      .filter((f) => f.endsWith('.wav') && !f.startsWith('bgm_live_') && !f.startsWith('bgm_home_'))
       .sort();
 
     const categorizedBgms: Record<string, { id: string; audioFile: string; displayName: string }[]> = {};

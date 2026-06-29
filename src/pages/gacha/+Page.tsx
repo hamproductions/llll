@@ -73,6 +73,12 @@ export function Page() {
           <Text color="fg.muted" textAlign="center" maxW="3xl">
             {t('gacha_list_description', 'Browse all gacha banners and their featured cards.')}
           </Text>
+          <Link href="/gacha/assets" fontWeight="bold">
+            Gacha asset bundles
+          </Link>
+          <Link href="/gacha/videos" fontWeight="bold">
+            Gacha video bundles
+          </Link>
         </Stack>
 
         <HStack gap="2" flexWrap="wrap" justifyContent="center" w="full" maxW="6xl" px={{ base: '4', md: '0' }}>

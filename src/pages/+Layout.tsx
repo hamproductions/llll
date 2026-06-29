@@ -4,7 +4,7 @@ import { Box, HStack, Stack, styled } from 'styled-system/jsx';
 import {
   FaCompactDisc, FaImages, FaMusic, FaPeopleGroup, FaStar,
   FaGift, FaFaceGrinWink, FaDownload, FaHeadphones, FaTrophy,
-  FaBoxOpen, FaBars, FaCube, FaBone, FaPhotoFilm, FaUsersRectangle, FaTableList, FaLayerGroup, FaBookOpen
+  FaBoxOpen, FaBars, FaCube, FaBone, FaPhotoFilm, FaUsersRectangle, FaTableList, FaLayerGroup, FaBookOpen, FaVolumeHigh
 } from 'react-icons/fa6';
 import { ColorModeToggle } from '~/components/layout/ColorModeToggle';
 import { Footer } from '~/components/layout/Footer';
@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { href: '/stickers', key: 'stickers', icon: FaFaceGrinWink },
   { href: '/downloads', key: 'downloads', icon: FaDownload },
   { href: '/bgm', key: 'bgm', icon: FaHeadphones },
+  { href: '/sound-effects', key: 'sound_effects', icon: FaVolumeHigh },
   { href: '/grand-prix', key: 'grand_prix', icon: FaTrophy },
   { href: '/items', key: 'items', icon: FaBoxOpen },
   { href: '/ui-assets', key: 'ui_assets', icon: FaLayerGroup },

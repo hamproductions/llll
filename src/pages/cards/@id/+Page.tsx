@@ -26,7 +26,8 @@ export function Page() {
     limitBreakMaterials,
     limitBreakMaterialRates,
     character,
-    rarityMap
+    rarityMap,
+    allVoiceFiles
   }: PageData = useData();
 
   const basicCardInfo = cardDataList?.[0];
@@ -151,6 +152,7 @@ export function Page() {
               styleVoices={styleVoices}
               crossVoices={crossVoices}
               limitBreakMaterialRates={limitBreakMaterialRates}
+              allVoiceFiles={allVoiceFiles}
               t={t}
             />
           </Stack>

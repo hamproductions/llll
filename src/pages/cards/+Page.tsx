@@ -126,6 +126,9 @@ export function Page() {
           <Text color="fg.muted" textAlign="center" maxW="2xl">
             {t('card_list_description', 'Browse and filter the full card collection.')}
           </Text>
+          <Link href="/cards/assets" fontWeight="bold">
+            Card asset bundles
+          </Link>
         </Stack>
 
         <HStack

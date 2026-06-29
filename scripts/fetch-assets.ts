@@ -1,14 +1,20 @@
 import * as fs from 'node:fs/promises';
+import * as fsSync from 'node:fs';
 import os from 'node:os';
 import * as path from 'node:path';
 import { Database } from 'bun:sqlite';
 import { readableStreamToArrayBuffer } from 'bun';
 import sharp from 'sharp';
 
-const HASU_PYTHON = process.env.HASU_PYTHON || 'python3.11';
+const PYENV_PYTHON311 = path.join(os.homedir(), '.pyenv', 'versions', '3.11.10', 'bin', 'python3.11');
+const HASU_PYTHON =
+  process.env.HASU_PYTHON || (fsSync.existsSync(PYENV_PYTHON311) ? PYENV_PYTHON311 : 'python3.11');
 const PYTHON311_USER_SITE = path.join(os.homedir(), '.local', 'lib', 'python3.11', 'site-packages');
 const HASU_TOOLS_DIR = path.join(process.cwd(), '../hasu_tools');
-const HASU_TEXTURE_PYTHON = path.join(HASU_TOOLS_DIR, '.venv', 'bin', 'python');
+const HASU_TEXTURE_PYTHON = (() => {
+  const venvPython = path.join(HASU_TOOLS_DIR, '.venv', 'bin', 'python');
+  return fsSync.existsSync(venvPython) ? venvPython : HASU_PYTHON;
+})();
 const bundleLabelCache = new Map<string, Set<string>>();
 
 function getBundleLabels(dbSqlitePath: string) {
@@ -67,17 +73,24 @@ export async function runCommand(
   return { stdout, stderr };
 }
 
-// Helper function to check if destination directory contains a file
-// whose name (without extension) starts with the given prefix.
+function normalizeAssetBaseName(value: string) {
+  return value.replace(/\.[^.]+$/, '').replace(/@.*$/, '').replace(/^_+/, '').toLowerCase();
+}
+
 async function destinationContainsFileStartingWith(
   destDir: string,
   namePrefixWithoutExt: string
 ): Promise<boolean> {
+  const normalizedPrefix = normalizeAssetBaseName(namePrefixWithoutExt);
+
   try {
     const filesInDest = await fs.readdir(destDir);
     for (const destFile of filesInDest) {
       const destFileBaseName = path.basename(destFile, path.extname(destFile));
-      if (destFileBaseName.startsWith(namePrefixWithoutExt)) {
+      if (
+        destFileBaseName.startsWith(namePrefixWithoutExt) ||
+        normalizeAssetBaseName(destFileBaseName).startsWith(normalizedPrefix)
+      ) {
         return true;
       }
     }
@@ -153,20 +166,22 @@ export async function processGenericImageAssets(
 ) {
   const imageAssetSourcePath = path.join(fetchedAssetsDir, assetFilename);
 
-  // Check if destination already has this file (early exit optimization)
-  const baseNameWithoutExt = assetFilename.replace(/\.[^.]+$/, ''); // Remove extension
+  const baseNameWithoutExt = assetFilename.replace(/\.[^.]+$/, '');
   const destFileName = `${baseNameWithoutExt}.webp`;
   const destFilePath = path.join(imagesDestDir, destFileName);
   const useUnityPyFirst =
     assetFilename.startsWith('image_sticker_') || assetFilename.startsWith('story_bg_image_');
 
+  if (await destinationContainsFileStartingWith(imagesDestDir, baseNameWithoutExt)) {
+    console.log(`Skipping ${logPrefix}: ${destFileName} already exists`);
+    return;
+  }
+
   try {
     await fs.access(destFilePath);
     console.log(`Skipping ${logPrefix}: ${destFileName} already exists`);
     return;
-  } catch (e) {
-    // File doesn't exist, continue processing
-  }
+  } catch {}
 
   try {
     await fs.access(imageAssetSourcePath);
@@ -204,27 +219,29 @@ export async function processGenericImageAssets(
       outputFiles = await fs.readdir(imageOutDir).catch(() => [] as string[]);
     }
 
-    for (const file of outputFiles) {
-      if (file.endsWith('.png') || file.endsWith('.jpg')) {
-        const sourceFilePath = path.join(imageOutDir, file);
-        const destFileName = `${path.basename(file, path.extname(file))}.webp`;
-        const destFilePath = path.join(imagesDestDir, destFileName);
+    const imageOutputFiles = outputFiles.filter((file) => file.endsWith('.png') || file.endsWith('.jpg'));
 
-        if (
-          await destinationContainsFileStartingWith(
-            imagesDestDir,
-            path.basename(destFileName, '.webp')
-          )
-        ) {
-          console.log(
-            `Skipping image asset ${file} as a file starting with base name '${path.basename(destFileName, '.webp')}' already exists in ${imagesDestDir}`
-          );
-          continue;
-        }
+    for (const file of imageOutputFiles) {
+      const sourceFilePath = path.join(imageOutDir, file);
+      const extractedBaseName = normalizeAssetBaseName(path.basename(file, path.extname(file)));
+      const outputBaseName = imageOutputFiles.length === 1 ? baseNameWithoutExt : `${baseNameWithoutExt}__${extractedBaseName}`;
+      const destFileName = `${outputBaseName}.webp`;
+      const destFilePath = path.join(imagesDestDir, destFileName);
 
-        console.log(`Converting ${sourceFilePath} to ${destFilePath} using sharp`);
-        await sharp(sourceFilePath).webp({ quality: 85 }).toFile(destFilePath);
+      if (
+        await destinationContainsFileStartingWith(
+          imagesDestDir,
+          path.basename(destFileName, '.webp')
+        )
+      ) {
+        console.log(
+          `Skipping image asset ${file} as a file starting with base name '${path.basename(destFileName, '.webp')}' already exists in ${imagesDestDir}`
+        );
+        continue;
       }
+
+      console.log(`Converting ${sourceFilePath} to ${destFilePath} using sharp`);
+      await sharp(sourceFilePath).webp({ quality: 85 }).toFile(destFilePath);
     }
     console.log(`Processed image ${assetFilename} moved to: ${imagesDestDir}`);
     await fs.rm(tmpImageProcessingDir, { recursive: true, force: true }); // Use force: true for safer removal
@@ -323,7 +340,7 @@ async function processVideoAssets(
       await runCommand(
         'python3',
         [
-          path.join(projectRoot, '../PyCriUsm/main.py'),
+          path.join(projectRoot, '../tools/PyCriUsm/main.py'),
           videoSourcePath,
           '-o',
           tmpVideoProcessingDir,
@@ -436,17 +453,12 @@ export async function fetchAssets(
   try {
     // Voice Assets
     voiceAssetFilename = `vo_card_${cardSeriesId}.acb`;
-    const voiceOutputPrefix = `vo_card_${cardSeriesId}`; // Output files start with this
     await fs.mkdir(voiceDestDir, { recursive: true });
     if (!bundleLabels.has(voiceAssetFilename)) {
       console.log(`Skipping voice asset ${voiceAssetFilename} because no matching bundle label exists.`);
-    } else if (!(await destinationContainsFileStartingWith(voiceDestDir, voiceOutputPrefix))) {
-      assetsToFetch.push(voiceAssetFilename);
-      console.log(`Identified voice asset for fetching: ${voiceAssetFilename}`);
     } else {
-      console.log(
-        `Skipping voice asset fetching for cardSeriesId ${cardSeriesId} as processed output already exists.`
-      );
+      // Always fetch ACB — processVoiceAssets handles per-file skip for already-converted webm
+      assetsToFetch.push(voiceAssetFilename);
     }
 
     const imageVariants = ['0', '1', '2'];

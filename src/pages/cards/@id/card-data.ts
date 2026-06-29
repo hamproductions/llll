@@ -79,6 +79,8 @@ export type CrossVoice = {
   partnerMemberId: number;
   partnerName: string;
   voiceFileName: string;
+  partnerVoiceFileName?: string;
+  partnerCardId?: number;
 };
 
 export type SchoolIdolShowSkills = {
@@ -508,7 +510,7 @@ function pruneSkillData(skillInfo: SkillSeriesDetails | undefined): SkillSeriesD
 
 // Cache configuration
 const CACHE_DIR = path.join(process.cwd(), '.cache', 'card-data');
-const CACHE_VERSION = 'v2'; // Bump this to invalidate all caches
+const CACHE_VERSION = 'v3'; // Bump this to invalidate all caches
 
 // Ensure cache directory exists
 function ensureCacheDir() {
@@ -726,6 +728,23 @@ export async function getCardPageData(
 
     const charMap = new Map(partnerChars.map((c) => [c.id, c]));
 
+    const cardsDataDir = path.join(process.cwd(), 'data/cards');
+    const voiceDir = path.join(cardsDataDir, String(cardSeriesId), 'voice');
+    const existingDuetFiles = new Set<string>();
+    try {
+      for (const f of fs.readdirSync(voiceDir)) {
+        if (f.includes('_spduet_')) existingDuetFiles.add(f.replace(/\.[^.]+$/, ''));
+      }
+    } catch {}
+
+    const myCharId = (
+      await db
+        .select({ charactersId: schema.cardDatas.charactersId })
+        .from(schema.cardDatas)
+        .where(eq(schema.cardDatas.cardSeriesId, cardSeriesId))
+        .limit(1)
+    )[0]?.charactersId;
+
     for (const row of duetVoiceRows) {
       const ids = (row.partnerMemberIds ?? '')
         .split(',')
@@ -733,22 +752,67 @@ export async function getCardPageData(
         .filter((id) => !isNaN(id));
 
       ids.forEach((partnerId, idx) => {
+        const voiceFileName = `vo_card_${cardSeriesId}_spduet_${String(idx + 1).padStart(2, '0')}01`;
+        if (!existingDuetFiles.has(voiceFileName)) return;
         const char = charMap.get(partnerId);
         const partnerName = char
           ? [char.nameLast, char.nameFirst].filter(Boolean).join(' ')
           : String(partnerId);
-        crossVoices.push({
-          partnerMemberId: partnerId,
-          partnerName,
-          voiceFileName: `vo_card_${cardSeriesId}_spduet_${String(idx + 1).padStart(2, '0')}01`
-        });
+        crossVoices.push({ partnerMemberId: partnerId, partnerName, voiceFileName });
       });
+    }
+
+    if (myCharId) {
+      for (const voice of crossVoices) {
+        const partnerDuetRows = await db
+          .select({
+            cardSeriesId: schema.cardduetvoiceTsv.fc59Ddc03,
+            partners: schema.cardduetvoiceTsv.f5Dc95Cf8
+          })
+          .from(schema.cardduetvoiceTsv)
+          .innerJoin(
+            schema.cardDatas,
+            eq(schema.cardDatas.cardSeriesId, schema.cardduetvoiceTsv.fc59Ddc03)
+          )
+          .where(
+            sql`${schema.cardDatas.charactersId} = ${voice.partnerMemberId} AND (',' || ${schema.cardduetvoiceTsv.f5Dc95Cf8} || ',') LIKE ${'%,' + myCharId + ',%'}`
+          )
+          .groupBy(schema.cardduetvoiceTsv.fc59Ddc03);
+
+        for (const pRow of partnerDuetRows) {
+          const pPartners = (pRow.partners ?? '').split(',').map((id) => parseInt(id, 10));
+          const myIdx = pPartners.indexOf(myCharId);
+          if (myIdx === -1) continue;
+          const pFileName = `vo_card_${pRow.cardSeriesId}_spduet_${String(myIdx + 1).padStart(2, '0')}01`;
+          const pVoiceDir = path.join(cardsDataDir, String(pRow.cardSeriesId), 'voice');
+          try {
+            fs.accessSync(path.join(pVoiceDir, pFileName + '.webm'));
+            voice.partnerVoiceFileName = pFileName;
+            voice.partnerCardId = pRow.cardSeriesId!;
+            break;
+          } catch {}
+        }
+      }
     }
   }
 
   const limitBreakMaterialRates = await db.query.limitBreakMaterialRate.findMany({
     where: eq(schema.limitBreakMaterialRate.cardSeriesId, cardSeriesId)
   });
+
+  const cardVoiceDir = path.join(process.cwd(), 'data/cards', String(cardSeriesId), 'voice');
+  let allVoiceFiles: { name: string; category: string }[] = [];
+  try {
+    allVoiceFiles = fs
+      .readdirSync(cardVoiceDir)
+      .filter((f: string) => f.endsWith('.webm') && !f.includes('_spduet_'))
+      .map((f: string) => {
+        const base = f.replace('.webm', '');
+        const match = base.match(/_([a-z]+\d*)_\d+$/);
+        return { name: base, category: match?.[1] ?? 'other' };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  } catch {}
 
   const result = {
     seriesDetails,
@@ -758,7 +822,8 @@ export async function getCardPageData(
     styleMovies: styleMoviesData,
     styleVoices: styleVoicesData,
     crossVoices,
-    limitBreakMaterialRates
+    limitBreakMaterialRates,
+    allVoiceFiles
   } as const;
 
   // Save to cache if caching is enabled

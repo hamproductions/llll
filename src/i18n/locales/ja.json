@@ -7,7 +7,7 @@
   "back_to_list": "一覧へ戻る",
   "save_image": "画像を保存",
   "open_image_new_tab": "新しいタブで開く",
-  "navigation": { "home": "ホーム", "cards": "カード", "stories": "ストーリー", "songs": "楽曲", "characters": "キャラクター", "gacha": "ガチャ", "stickers": "スタンプ", "downloads": "ローディング画面", "bgm": "BGM", "grand_prix": "グランプリ", "items": "アイテム", "emoji": "絵文字", "gallery": "ギャラリー", "viewer": "3Dビューアー", "spine_viewer": "Spineビューアー", "menu": "メニュー" },
+  "navigation": { "home": "ホーム", "cards": "カード", "stories": "ストーリー", "songs": "楽曲", "characters": "キャラクター", "gacha": "ガチャ", "stickers": "スタンプ", "downloads": "ローディング画面", "bgm": "BGM", "sound_effects": "効果音", "grand_prix": "グランプリ", "items": "アイテム", "ui_assets": "UIアセット", "comics": "コミック", "visual_assets": "ビジュアルアセット", "bundles": "バンドル", "emoji": "絵文字", "gallery": "ギャラリー", "viewer": "3Dビューアー", "spine_viewer": "Spineビューアー", "live_stage": "ライブステージ", "menu": "メニュー" },
   "fever_length": "フィーバー",
   "seconds": "秒",
   "song_table": {

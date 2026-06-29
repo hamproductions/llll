@@ -69,6 +69,12 @@ export function Page() {
               'Browse the full song catalog with album art and audio previews.'
             )}
           </Text>
+          <Link href="/music/assets" fontWeight="bold">
+            Music asset bundles
+          </Link>
+          <Link href="/music/videos" fontWeight="bold">
+            Music video bundles
+          </Link>
         </Stack>
 
         <HStack

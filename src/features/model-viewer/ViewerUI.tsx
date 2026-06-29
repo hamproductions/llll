@@ -197,7 +197,7 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
   }, [selectedAssetId]);
 
 
-  interface ExpressionDef { name: string; shapes: Record<string, number> }
+  interface ExpressionDef { name: string; description?: string; shapes: Record<string, number> }
   const [expressionDefs, setExpressionDefs] = useState<ExpressionDef[]>([]);
   const [activeExpressionDef, setActiveExpressionDef] = useState<string | null>(null);
 
@@ -390,13 +390,16 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
             <Text fontWeight="semibold" fontSize="sm">Expressions ({expressionDefs.length})</Text>
             <Stack gap="1" maxH="200px" overflowY="auto">
               {expressionDefs.map((expr) => {
-                const shortName = expr.name.replace(/^.*?_/, '').replace(/_/g, ' ');
+                const label = expr.description
+                  ? `${expr.description} (${expr.name})`
+                  : expr.name.replace(/^.*?_/, '').replace(/_/g, ' ');
                 return (
                   <Button
                     key={expr.name}
                     size="xs"
                     variant={activeExpressionDef === expr.name ? 'solid' : 'outline'}
                     justifyContent="flex-start"
+                    title={expr.name}
                     onClick={() => {
                       const controller = modelRef.current?.expressionController;
                       if (!controller) return;
@@ -411,7 +414,7 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
                       setActiveExpressionDef(expr.name);
                     }}
                   >
-                    <Text fontSize="xs" truncate>{shortName}</Text>
+                    <Text fontSize="xs" truncate>{label}</Text>
                   </Button>
                 );
               })}

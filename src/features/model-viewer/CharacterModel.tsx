@@ -439,7 +439,7 @@ export const CharacterModel = forwardRef<CharacterModelHandle, CharacterModelPro
           let motionBodyPrefix = '';
           let motionFacePrefix = '';
           motionGltf.scene.traverse((n: any) => {
-            if (n.isBone && n.name.endsWith('_Hips') && !motionBodyPrefix) {
+            if (n.name?.endsWith('_Hips') && !motionBodyPrefix) {
               motionBodyPrefix = n.name.slice(0, n.name.indexOf('_Hips'));
             }
           });

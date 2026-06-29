@@ -21,7 +21,7 @@ async function fetchAllAssets() {
       if (cardId === null) continue;
 
       try {
-        await fetchAssets(cardId, false);
+        await fetchAssets(cardId, true);
       } catch (error) {
         console.error(`Failed to fetch assets for card ${cardId}:`, error);
         // Decide if you want to continue with the next card or stop.

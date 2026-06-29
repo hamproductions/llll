@@ -56,7 +56,7 @@ async function collectLegacyGlbs(): Promise<Asset3D[]> {
         const rel = path.relative(public3dDir, full);
         const dirRel = path.relative(public3dDir, dir);
         const siblingFiles = await fs.readdir(dir);
-        const textures = siblingFiles.filter((f) => f.endsWith('.png'));
+        const textures = siblingFiles.filter((f) => f.endsWith('.png') || f.endsWith('.webp'));
         const baseName = path.basename(entry.name, '.glb');
 
         assets.push({

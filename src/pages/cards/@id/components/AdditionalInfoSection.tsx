@@ -6,6 +6,9 @@ import type {
   StyleVoice,
   LimitBreakMaterialRate
 } from '../+data';
+import { HStack, Stack } from 'styled-system/jsx';
+import { Text } from '~/components/ui/text';
+import { getCardAudioFile } from '~/utils/assets';
 import { StyleMoviesDisplay } from './StyleMoviesDisplay';
 import { StyleVoicesDisplay } from './StyleVoicesDisplay';
 import { CrossVoicesDisplay } from './CrossVoicesDisplay';
@@ -18,11 +21,12 @@ interface AdditionalInfoSectionProps {
   styleVoices?: StyleVoice[];
   crossVoices?: CrossVoice[];
   limitBreakMaterialRates?: LimitBreakMaterialRate[];
+  allVoiceFiles?: { name: string; category: string }[];
   t: TFunction;
 }
 
 export function AdditionalInfoSection(props: AdditionalInfoSectionProps) {
-  const { cardId, styleMovies, styleVoices, crossVoices, limitBreakMaterialRates, t } = props;
+  const { cardId, styleMovies, styleVoices, crossVoices, limitBreakMaterialRates, allVoiceFiles, t } = props;
 
   return (
     <>
@@ -36,6 +40,31 @@ export function AdditionalInfoSection(props: AdditionalInfoSectionProps) {
 
       {(crossVoices?.length ?? 0) > 0 && (
         <CrossVoicesDisplay cardId={cardId} voices={crossVoices!} title={t('cross_voices')} />
+      )}
+
+      {(allVoiceFiles?.length ?? 0) > 0 && (
+        <Stack gap="4" w="full" mt="4">
+          <Text fontSize="2xl" fontWeight="bold">
+            {t('voices', 'Voices')}
+          </Text>
+          {allVoiceFiles!.map((voice) => (
+            <HStack
+              key={voice.name}
+              borderRadius="md"
+              borderWidth="1px"
+              p="3"
+              gap="3"
+              justifyContent="space-between"
+            >
+              <Text fontSize="sm" fontWeight="medium" minW="0" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                {voice.name.replace(/^vo_card_\d+_/, '')}
+              </Text>
+              <audio controls src={getCardAudioFile(cardId, voice.name)} style={{ flexShrink: 0 }}>
+                Audio not supported
+              </audio>
+            </HStack>
+          ))}
+        </Stack>
       )}
 
       {(limitBreakMaterialRates?.length ?? 0) > 0 && (

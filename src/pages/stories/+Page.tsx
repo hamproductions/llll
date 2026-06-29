@@ -53,6 +53,14 @@ export function Page() {
               'Browse story arcs and read every chapter from the beginning.'
             )}
           </Text>
+          <HStack gap="4">
+            <Link href="/stories/assets" fontWeight="bold">
+              Story assets
+            </Link>
+            <Link href="/stories/videos" fontWeight="bold">
+              Story video bundles
+            </Link>
+          </HStack>
         </Stack>
 
         <HStack gap="4" w="full" maxW="6xl" px={{ base: '4', md: '0' }}>

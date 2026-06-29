@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { CrossVoice } from '../+data';
-import { Box, HStack, Stack } from 'styled-system/jsx';
+import { HStack, Stack, VStack } from 'styled-system/jsx';
 import { Text } from '~/components/ui/text';
 import { getCardAudioFile } from '~/utils/assets';
 
@@ -7,6 +8,47 @@ interface CrossVoicesDisplayProps {
   cardId: number;
   voices: CrossVoice[];
   title: string;
+}
+
+function CrossVoiceRow({ cardId, voice }: { cardId: number; voice: CrossVoice }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+
+  return (
+    <Stack
+      borderRadius="md"
+      borderWidth="1px"
+      p="4"
+      gap="3"
+    >
+      <Text fontWeight="semibold">{voice.partnerName}</Text>
+      <VStack gap="2" alignItems="stretch">
+        <HStack justifyContent="space-between" gap="3">
+          <Text fontSize="sm" color="fg.muted" flexShrink={0}>Self</Text>
+          <audio
+            controls
+            src={getCardAudioFile(cardId, voice.voiceFileName)}
+            onError={() => setFailed(true)}
+            style={{ width: '100%' }}
+          >
+            Audio not supported
+          </audio>
+        </HStack>
+        {voice.partnerVoiceFileName && voice.partnerCardId && (
+          <HStack justifyContent="space-between" gap="3">
+            <Text fontSize="sm" color="fg.muted" flexShrink={0}>{voice.partnerName}</Text>
+            <audio
+              controls
+              src={getCardAudioFile(voice.partnerCardId, voice.partnerVoiceFileName)}
+              style={{ width: '100%' }}
+            >
+              Audio not supported
+            </audio>
+          </HStack>
+        )}
+      </VStack>
+    </Stack>
+  );
 }
 
 function CrossVoicesDisplay({ cardId, voices, title }: CrossVoicesDisplayProps) {
@@ -20,20 +62,11 @@ function CrossVoicesDisplay({ cardId, voices, title }: CrossVoicesDisplayProps) 
         {title}
       </Text>
       {voices.map((voice) => (
-        <HStack
+        <CrossVoiceRow
           key={`${voice.partnerMemberId}-${voice.voiceFileName}`}
-          justifyContent="space-between"
-          borderRadius="md"
-          borderWidth="1px"
-          p="4"
-        >
-          <Box>
-            <Text fontWeight="semibold">{voice.partnerName}</Text>
-          </Box>
-          <audio controls src={getCardAudioFile(cardId, voice.voiceFileName)}>
-            Audio not supported
-          </audio>
-        </HStack>
+          cardId={cardId}
+          voice={voice}
+        />
       ))}
     </Stack>
   );

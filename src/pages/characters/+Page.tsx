@@ -50,9 +50,17 @@ export function Page() {
     <>
       <Metadata title="Characters" />
       <Stack gap="6" alignItems="center" w="full" py="8" _print={{ display: 'none' }}>
-        <Text textAlign="center" fontSize="4xl" fontWeight="bold">
-          {t('character_list_header', 'Characters')}
-        </Text>
+        <Stack gap="2" alignItems="center">
+          <Text textAlign="center" fontSize="4xl" fontWeight="bold">
+            {t('character_list_header', 'Characters')}
+          </Text>
+          <Link href="/characters/assets" fontWeight="bold">
+            Character asset bundles
+          </Link>
+          <Link href="/characters/videos" fontWeight="bold">
+            Character video bundles
+          </Link>
+        </Stack>
         <HStack
           gap="4"
           alignItems="flex-end"
