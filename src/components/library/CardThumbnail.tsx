@@ -8,7 +8,7 @@ interface CardThumbnailProps extends ComponentProps<typeof styled.img> {
   variant: 0 | 1;
 }
 
-export function CardThumbnail({ cardSeriesId, variant, ...props }: CardThumbnailProps) {
+export function CardThumbnail({ cardSeriesId, variant, alt, ...props }: CardThumbnailProps) {
   const ref = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState<string[]>([]);
   const otherVariant = variant === 1 ? 0 : 1;
@@ -31,10 +31,11 @@ export function CardThumbnail({ cardSeriesId, variant, ...props }: CardThumbnail
       ref={ref}
       loading="lazy"
       src={src}
-      w="full"
+      alt={alt}
+      onError={() => setFailed((urls) => (urls.includes(src) ? urls : [...urls, src]))}
       display="block"
       aspectRatio="auto 1728 / 1120"
-      onError={() => setFailed((urls) => (urls.includes(src) ? urls : [...urls, src]))}
+      w="full"
       {...props}
     />
   );
