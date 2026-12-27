@@ -1,11 +1,12 @@
-import { Suspense, useEffect, useRef } from 'react';
-import { Canvas, useThree, useFrame } from '@react-three/fiber';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Canvas, useThree, useFrame, type RootState } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import * as THREE from 'three';
 import { EdgeDetectionShader } from './ToonShader';
+import { ViewerMessage } from './ViewerMessage';
 
 type BgMode = 'dark' | 'light' | 'transparent';
 type CameraMode = 'orbit' | 'fps' | 'turntable';
@@ -51,6 +52,20 @@ function CameraReset({ resetKey, cameraMode, fitTarget }: { resetKey?: string; c
   return null;
 }
 
+async function lockPointer(element: HTMLElement) {
+  try {
+    await element.requestPointerLock();
+  } catch (error) {
+    console.warn('Mouse look did not start:', error);
+  }
+}
+
+const hasWebGl = () => {
+  const context = document.createElement('canvas').getContext('webgl2');
+  context?.getExtension('WEBGL_lose_context')?.loseContext();
+  return context !== null;
+};
+
 function FPSControls() {
   const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -67,7 +82,7 @@ function FPSControls() {
 
     const onMouseDown = (e: MouseEvent) => {
       if (e.button === 0 || e.button === 2) {
-        gl.domElement.requestPointerLock();
+        lockPointer(gl.domElement);
       }
     };
 
@@ -207,9 +222,36 @@ function ToonOutlines() {
 
 export function Viewport({ bgMode = 'dark', showGrid = true, cameraMode = 'orbit', resetKey, fitTarget, children }: ViewportProps) {
   const isFps = cameraMode === 'fps';
+  const [support, setSupport] = useState<'unknown' | 'ready' | 'missing' | 'lost'>('unknown');
+
+  useEffect(() => setSupport(hasWebGl() ? 'ready' : 'missing'), []);
+
+  const handleCreated = useCallback(({ gl }: RootState) => {
+    const render = gl.render.bind(gl);
+    gl.render = (...args) => {
+      if (!gl.getContext().isContextLost()) render(...args);
+    };
+    gl.domElement.addEventListener('webglcontextlost', () => {
+      if (gl.domElement.isConnected) setSupport('lost');
+    });
+  }, []);
+
+  if (support === 'unknown') return null;
+  if (support === 'missing') {
+    return <ViewerMessage text="This browser cannot show 3D here. Turn on hardware acceleration or try another browser." />;
+  }
+  if (support === 'lost') {
+    return (
+      <ViewerMessage
+        text="The 3D view stopped, probably because the device ran low on memory."
+        onRetry={() => setSupport('ready')}
+      />
+    );
+  }
 
   return (
     <Canvas
+      onCreated={handleCreated}
       camera={{
         position: isFps ? [0, 2, 5] : [0, 1.2, 3],
         fov: isFps ? 70 : 35,

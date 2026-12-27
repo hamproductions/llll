@@ -1,17 +1,21 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
 import * as THREE from 'three';
+import { useLoader } from '@react-three/fiber';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Box, HStack, Stack } from 'styled-system/jsx';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { Viewport } from './Viewport';
+import { ViewerMessage } from './ViewerMessage';
 import { CharacterModel, type CharacterModelHandle } from './CharacterModel';
 import { createToonMaterial } from './ToonMaterial';
 import type { Asset3D } from '~/pages/model-viewer/+data';
 import { get3dAssetUrl } from '~/utils/assets';
 
-class ModelErrorBoundary extends Component<{ children: ReactNode; resetKey?: string }, { hasError: boolean }> {
+class ModelErrorBoundary extends Component<{ children: ReactNode; resetKey?: string; onError: () => void }, { hasError: boolean }> {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch() { this.props.onError(); }
   componentDidUpdate(prevProps: { resetKey?: string }) {
     if (prevProps.resetKey !== this.props.resetKey) this.setState({ hasError: false });
   }
@@ -119,6 +123,11 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
   const [bgMode, setBgMode] = useState<BgMode>('dark');
   const [showGrid, setShowGrid] = useState(true);
   const modelRef = useRef<CharacterModelHandle>(null);
+  const [failedAssetId, setFailedAssetId] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [canLockPointer, setCanLockPointer] = useState(true);
+
+  useEffect(() => setCanLockPointer('requestPointerLock' in HTMLElement.prototype), []);
 
   const filteredAssets = useMemo(() => {
     let filtered = assets;
@@ -264,10 +273,10 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
   }, [selectedAsset?.category]);
 
   const defaultCameraMode = useCallback((): CameraMode => {
-    if (selectedAsset?.category === 'stage') return 'fps';
+    if (selectedAsset?.category === 'stage') return canLockPointer ? 'fps' : 'orbit';
     if (selectedAsset?.category === 'prop' || selectedAsset?.category === 'item') return 'turntable';
     return 'orbit';
-  }, [selectedAsset?.category]);
+  }, [selectedAsset?.category, canLockPointer]);
   const [cameraMode, setCameraMode] = useState<CameraMode>(defaultCameraMode());
 
   useEffect(() => {
@@ -286,7 +295,10 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
               </ModelErrorBoundary>
             )}
             */}
-            <ModelErrorBoundary resetKey={selectedAssetId}>
+            <ModelErrorBoundary
+              resetKey={`${selectedAssetId}-${attempt}`}
+              onError={() => setFailedAssetId(selectedAssetId)}
+            >
               {modelUrl ? (
                 <CharacterModel
                   ref={modelRef}
@@ -302,6 +314,16 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
             </ModelErrorBoundary>
           </Suspense>
         </Viewport>
+        {modelUrl && failedAssetId === selectedAssetId && (
+          <ViewerMessage
+            text="This model did not load. Check your connection."
+            onRetry={() => {
+              useLoader.clear(GLTFLoader, modelUrl);
+              setFailedAssetId(null);
+              setAttempt((count) => count + 1);
+            }}
+          />
+        )}
       </Box>
 
       <Stack
@@ -480,7 +502,7 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
         <Stack gap="2">
           <Text fontWeight="semibold" fontSize="sm">Camera</Text>
           <HStack gap="2" flexWrap="wrap">
-            {(['orbit', 'turntable', 'fps'] as CameraMode[]).map((mode) => (
+            {(['orbit', 'turntable', ...(canLockPointer ? ['fps'] : [])] as CameraMode[]).map((mode) => (
               <Button
                 key={mode}
                 size="xs"
