@@ -30,6 +30,7 @@
     "install-hooks": "chmod +x .git/hooks/pre-commit && chmod +x scripts/check-version.ts",
     "check-version": "bun scripts/check-version.ts",
     "gh-pages": "bunx gh-pages -d dist/client -b gh-pages",
+    "restore-data": "bun scripts/restore-data.ts",
     "deploy": "PUBLIC_ENV__BASE_URL=/llll/ bun run ci:build && bun gh-pages",
     "pipeline:fetch-all-assets": "bun run scripts/fetch-all-assets.ts",
     "pipeline:fetch-shared-assets": "bun run scripts/fetch-shared-assets.ts",
