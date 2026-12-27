@@ -1,121 +1,324 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
 import { useData } from 'vike-react/useData';
-import { Box, Grid, HStack, Stack, styled } from 'styled-system/jsx';
-import { FaMoon, FaSun } from 'react-icons/fa6';
+import { Box, HStack, Stack, styled } from 'styled-system/jsx';
 import { Metadata } from '~/components/layout/Metadata';
-import { Card } from '~/components/ui/card';
+import { Input } from '~/components/ui/input';
 import { Text } from '~/components/ui/text';
-import { getBgmAudioUrl } from '~/utils/assets';
+import { getBgmAudioUrl, getV6BgmReportUrl } from '~/utils/assets';
 import type { PageData } from './+data';
 
+type Track = {
+  key: string;
+  id: string;
+  title: string;
+  category: string;
+  coverPath?: string | null;
+  normalPath: string;
+  loopPath?: string;
+  source: 'v6' | 'old';
+};
+
 export function Page() {
-  const { t } = useTranslation();
-  const { homeBgmSets, sections } = useData<PageData>();
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const { catalog, homeBgmSets, offlineBgms, sections } = useData<PageData>();
+  const [source, setSource] = useState<'v6' | 'old'>('old');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [selectedKey, setSelectedKey] = useState('');
+  const [mode, setMode] = useState<'loop' | 'normal'>('loop');
+  const listRef = useRef<HTMLDivElement>(null);
 
-  const playableSets = homeBgmSets.filter((s) => s.daytimeAudioFile || s.nighttimeAudioFile);
+  const v6Tracks = useMemo<Track[]>(
+    () =>
+      offlineBgms.map((bgm) => ({
+        key: `v6-${bgm.id}`,
+        id: String(bgm.id).padStart(3, '0'),
+        title: bgm.title,
+        category: bgm.tag || 'Other',
+        coverPath: bgm.coverPath,
+        normalPath: bgm.normalPath,
+        loopPath: bgm.loopPath,
+        source: 'v6'
+      })),
+    [offlineBgms]
+  );
 
-  const currentSection = activeSection ? sections.find((s) => s.key === activeSection) : null;
+  const oldTracks = useMemo<Track[]>(() => {
+    const homeTracks = homeBgmSets.flatMap((set) => [
+      ...(set.daytimeAudioFile
+        ? [{
+            key: `old-home-${set.pairKey}-day`,
+            id: set.daytimeAudioFile.replace(/\.(wav|mp3|webm)$/i, ''),
+            title: `${set.name} Daytime`,
+            category: 'Home',
+            normalPath: set.daytimeAudioFile,
+            source: 'old' as const
+          }]
+        : []),
+      ...(set.nighttimeAudioFile
+        ? [{
+            key: `old-home-${set.pairKey}-night`,
+            id: set.nighttimeAudioFile.replace(/\.(wav|mp3|webm)$/i, ''),
+            title: `${set.name} Nighttime`,
+            category: 'Home',
+            normalPath: set.nighttimeAudioFile,
+            source: 'old' as const
+          }]
+        : [])
+    ]);
+
+    const sectionTracks = sections.flatMap((section) =>
+      section.bgms.map((bgm) => ({
+        key: `old-${bgm.id}`,
+        id: bgm.id.replace(/\.(wav|mp3|webm)$/i, ''),
+        title: bgm.displayName,
+        category: section.label,
+        normalPath: bgm.audioFile,
+        source: 'old' as const
+      }))
+    );
+
+    return [...homeTracks, ...sectionTracks];
+  }, [homeBgmSets, sections]);
+
+  const library = source === 'v6' ? v6Tracks : oldTracks;
+  const categories = useMemo(() => Array.from(new Set(library.map((track) => track.category))), [library]);
+
+  const tracks = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return library.filter((track) => {
+      return (
+        (category === 'all' || track.category === category) &&
+        (!normalized ||
+          track.title.toLowerCase().includes(normalized) ||
+          track.category.toLowerCase().includes(normalized) ||
+          track.id.toLowerCase().includes(normalized))
+      );
+    });
+  }, [category, library, query]);
+
+  useEffect(() => {
+    const first = tracks[0]?.key ?? library[0]?.key ?? '';
+    if (!tracks.some((track) => track.key === selectedKey)) {
+      setSelectedKey(first);
+    }
+  }, [library, selectedKey, tracks]);
+
+  useEffect(() => {
+    setCategory('all');
+    setQuery('');
+    setMode(source === 'v6' ? 'loop' : 'normal');
+    setSelectedKey((source === 'v6' ? v6Tracks : oldTracks)[0]?.key ?? '');
+  }, [oldTracks, source, v6Tracks]);
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
+  }, [category, query, source]);
+
+  const selected = library.find((track) => track.key === selectedKey) ?? tracks[0] ?? library[0];
+  const selectedAudioPath = selected?.source === 'v6' && mode === 'loop' && selected.loopPath
+    ? selected.loopPath
+    : selected?.normalPath;
+  const selectedAudioUrl = selected && selectedAudioPath
+    ? selected.source === 'v6'
+      ? getV6BgmReportUrl(selectedAudioPath)
+      : getBgmAudioUrl(selectedAudioPath)
+    : undefined;
 
   return (
     <>
       <Metadata title="BGM" />
-      <Stack gap="6" alignItems="center" w="full" py="6" _print={{ display: 'none' }}>
-        <Stack gap="2" alignItems="center" w="full" maxW="5xl" px={{ base: '4', md: '0' }}>
-          <Text textAlign="center" fontSize={{ base: '3xl', md: '4xl' }} fontWeight="black">
-            {t('bgm', 'BGM')}
-          </Text>
-        </Stack>
-
-        {playableSets.length > 0 && (
-          <Stack gap="3" w="full" maxW="5xl" px={{ base: '4', md: '0' }}>
-            <Text fontSize="xl" fontWeight="bold">
-              {t('home_bgm', 'Home BGM')}
+      <Stack gap="4" maxW="7xl" mx="auto" py="4" h={{ base: 'auto', lg: 'calc(100dvh - 32px)' }} overflow={{ base: 'visible', lg: 'hidden' }}>
+        <HStack justifyContent="space-between" gap="4" flexWrap="wrap">
+          <Stack gap="0">
+            <Text fontSize="2xl" fontWeight="black">BGM</Text>
+            <Text color="fg.muted" fontSize="sm">
+              {source === 'v6' ? 'Offline BGM' : 'BGM'} · {library.length} tracks
             </Text>
-            <Grid gridTemplateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="4">
-              {playableSets.map((set) => (
-                <Card.Root key={set.pairKey} borderRadius="xl">
-                  <Card.Body p="4">
-                    <Stack gap="4">
-                      <Text fontWeight="bold" fontSize="lg">{set.name}</Text>
-                      <Stack gap="3">
-                        <Stack gap="2">
-                          <HStack gap="2" alignItems="center">
-                            <FaSun />
-                            <Text fontWeight="medium" fontSize="sm">{t('daytime', 'Daytime')}</Text>
-                          </HStack>
-                          {set.daytimeAudioFile ? (
-                            <styled.audio controls loop preload="none" src={getBgmAudioUrl(set.daytimeAudioFile)} style={{ width: '100%' }} />
-                          ) : (
-                            <Text color="fg.muted" fontSize="sm">{t('audio_unavailable', 'Audio unavailable')}</Text>
-                          )}
-                        </Stack>
-                        <Stack gap="2">
-                          <HStack gap="2" alignItems="center">
-                            <FaMoon />
-                            <Text fontWeight="medium" fontSize="sm">{t('nighttime', 'Nighttime')}</Text>
-                          </HStack>
-                          {set.nighttimeAudioFile ? (
-                            <styled.audio controls loop preload="none" src={getBgmAudioUrl(set.nighttimeAudioFile)} style={{ width: '100%' }} />
-                          ) : (
-                            <Text color="fg.muted" fontSize="sm">{t('audio_unavailable', 'Audio unavailable')}</Text>
-                          )}
-                        </Stack>
-                      </Stack>
-                    </Stack>
-                  </Card.Body>
-                </Card.Root>
-              ))}
-            </Grid>
           </Stack>
-        )}
+          <Text color="fg.muted" fontSize="sm">
+            V6: {catalog.bundleInserted.length} new bundles · {catalog.bundleChangedCount} changed
+          </Text>
+        </HStack>
 
-        {sections.length > 0 && (
-          <Stack gap="3" w="full" maxW="5xl" px={{ base: '4', md: '0' }}>
-            <HStack gap="2" flexWrap="wrap">
-              {sections.map((section) => (
-                <Box
-                  key={section.key}
-                  as="button"
-                  px="3"
-                  py="1.5"
-                  borderRadius="full"
-                  fontSize="sm"
-                  cursor="pointer"
-                  fontWeight={activeSection === section.key ? 'bold' : 'normal'}
-                  bg={activeSection === section.key ? 'bg.emphasized' : 'transparent'}
-                  borderWidth="1px"
-                  borderColor="border.default"
-                  onClick={() => setActiveSection(activeSection === section.key ? null : section.key)}
+        <HStack gap="2">
+          <Tab active={source === 'old'} onClick={() => setSource('old')}>BGM</Tab>
+          <Tab active={source === 'v6'} onClick={() => setSource('v6')}>Offline BGM</Tab>
+        </HStack>
+
+        {selected ? (
+          <styled.div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(240px, 320px) minmax(0, 1fr)',
+              gap: '16px',
+              alignItems: 'start',
+              height: 'calc(100dvh - 164px)',
+              minHeight: '380px',
+              minWidth: 0
+            }}
+          >
+            <Box borderWidth="1px" borderColor="border.default" borderRadius="lg" overflow="hidden" bg="bg.subtle">
+              {selected.coverPath ? (
+                <styled.img
+                  src={getV6BgmReportUrl(selected.coverPath)}
+                  alt={selected.title}
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    maxWidth: '320px',
+                    aspectRatio: '1 / 1',
+                    objectFit: 'cover'
+                  }}
+                />
+              ) : (
+                <styled.div
+                  style={{
+                    width: '100%',
+                    maxWidth: '320px',
+                    aspectRatio: '1 / 1',
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: 'var(--colors-bg-emphasized)'
+                  }}
                 >
-                  {section.label} ({section.bgms.length})
-                </Box>
-              ))}
-            </HStack>
-
-            {(activeSection ? [currentSection!] : sections).filter(Boolean).map((section) => (
-              <Stack key={section.key} gap="3">
-                <Text fontSize="xl" fontWeight="bold">{section.label}</Text>
-                <Grid gridTemplateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' }} gap="3">
-                  {section.bgms.map((bgm) => (
-                    <Card.Root key={bgm.id} borderRadius="xl">
-                      <Card.Body p="4">
-                        <Stack gap="3">
-                          <Text fontSize="md" fontWeight="bold" lineClamp="2">
-                            {bgm.displayName}
-                          </Text>
-                          <styled.audio controls loop preload="none" src={getBgmAudioUrl(bgm.audioFile)} style={{ width: '100%' }} />
-                        </Stack>
-                      </Card.Body>
-                    </Card.Root>
-                  ))}
-                </Grid>
+                  <Text fontSize="4xl" fontWeight="black">BGM</Text>
+                </styled.div>
+              )}
+              <Stack gap="2" p="4">
+                <Text color="fg.muted" fontSize="sm">{selected.id} · {selected.category}</Text>
+                <Text fontSize="xl" fontWeight="black" lineClamp="2">{selected.title}</Text>
               </Stack>
-            ))}
-          </Stack>
-        )}
+            </Box>
+
+            <styled.div
+              style={{
+                display: 'grid',
+                gridTemplateRows: 'auto minmax(0, 1fr)',
+                gap: '16px',
+                minWidth: 0,
+                minHeight: 0,
+                height: '100%',
+                overflow: 'hidden'
+              }}
+            >
+              <Box borderWidth="1px" borderColor="border.default" borderRadius="lg" p="4" bg="bg.default">
+                <Stack gap="4">
+                  {selected.source === 'v6' ? (
+                    <HStack gap="2">
+                      <Tab active={mode === 'loop'} onClick={() => setMode('loop')}>Loop x2 fade</Tab>
+                      <Tab active={mode === 'normal'} onClick={() => setMode('normal')}>Non-loop</Tab>
+                    </HStack>
+                  ) : null}
+                  <styled.audio
+                    key={`${selected.key}-${mode}`}
+                    controls
+                    loop={selected.source === 'old'}
+                    preload="metadata"
+                    src={selectedAudioUrl}
+                    style={{ width: '100%' }}
+                  />
+                </Stack>
+              </Box>
+
+              <Box borderWidth="1px" borderColor="border.default" borderRadius="lg" p="3" minH={0} overflow="hidden" bg="bg.default">
+                <Stack gap="3" h="full" minH={0}>
+                  <HStack gap="3" alignItems="center" flexWrap={{ base: 'wrap', md: 'nowrap' }}>
+                    <Box flex="1" minW={0}>
+                      <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search BGM" />
+                    </Box>
+                    <styled.select
+                      value={category}
+                      onChange={(event) => setCategory(event.currentTarget.value)}
+                      style={{
+                        width: 'min(220px, 100%)',
+                        height: '40px',
+                        padding: '0 10px',
+                        borderRadius: '6px',
+                        border: '1px solid var(--colors-border-default)',
+                        background: 'var(--colors-bg-default)'
+                      }}
+                    >
+                      <option value="all">All categories</option>
+                      {categories.map((item) => (
+                        <option key={item} value={item}>{item}</option>
+                      ))}
+                    </styled.select>
+                  </HStack>
+
+                  <styled.div
+                    ref={listRef}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
+                      flex: 1,
+                      minHeight: 0,
+                      overflowY: 'auto',
+                      paddingRight: '4px'
+                    }}
+                  >
+                    {tracks.map((track) => (
+                      <styled.button
+                        key={track.key}
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '40px minmax(0, 1fr) auto',
+                          gap: '12px',
+                          alignItems: 'center',
+                          width: '100%',
+                          padding: '8px',
+                          border: 0,
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          background: track.key === selected.key ? 'var(--colors-bg-emphasized)' : 'transparent'
+                        }}
+                        onClick={() => setSelectedKey(track.key)}
+                      >
+                        {track.coverPath ? (
+                          <styled.img
+                            src={getV6BgmReportUrl(track.coverPath)}
+                            alt=""
+                            style={{ width: '40px', height: '40px', borderRadius: '4px', objectFit: 'cover' }}
+                          />
+                        ) : (
+                          <Box w="40px" h="40px" borderRadius="md" bg="bg.subtle" />
+                        )}
+                        <Stack gap="0" minW={0}>
+                          <Text fontSize="sm" fontWeight="bold" lineClamp="1">{track.title}</Text>
+                          <Text fontSize="xs" color="fg.muted" lineClamp="1">{track.category}</Text>
+                        </Stack>
+                        <Text fontSize="xs" color="fg.muted" textAlign="right">{track.id}</Text>
+                      </styled.button>
+                    ))}
+                  </styled.div>
+                </Stack>
+              </Box>
+            </styled.div>
+          </styled.div>
+        ) : null}
       </Stack>
     </>
+  );
+}
+
+function Tab({ active, children, onClick }: { active: boolean; children: React.ReactNode; onClick: () => void }) {
+  return (
+    <styled.button
+      style={{
+        padding: '8px 12px',
+        borderRadius: '6px',
+        border: '1px solid var(--colors-border-default)',
+        cursor: 'pointer',
+        fontWeight: active ? 700 : 400,
+        background: active ? 'var(--colors-bg-emphasized)' : 'transparent'
+      }}
+      onClick={onClick}
+    >
+      {children}
+    </styled.button>
   );
 }
