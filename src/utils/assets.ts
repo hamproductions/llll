@@ -2,7 +2,6 @@ import { join } from 'path-browserify';
 
 const rootDataDir = import.meta.env.PUBLIC_ENV__ROOT_DATA_DIR;
 const appDataDir = import.meta.env.PUBLIC_ENV__APP_DATA_DIR;
-const reportsDir = import.meta.env.PUBLIC_ENV__REPORTS_DIR;
 
 const joinAssetUrl = (...parts: string[]) =>
   parts
@@ -26,14 +25,6 @@ const getAppDataUrl = (...parts: string[]) => {
   }
 
   return joinAssetUrl('/@fs', appDataDir, ...parts);
-};
-
-const getReportsUrl = (...parts: string[]) => {
-  if (!import.meta.env.DEV || !reportsDir) {
-    return null;
-  }
-
-  return joinAssetUrl('/@fs', reportsDir, ...parts);
 };
 
 export const getAssetUrl = (path: string) => {
@@ -135,11 +126,6 @@ export const getBgmAudioUrl = (bgmId: number | string): string => {
   const mp3FileName = fileName.replace(/\.(wav|mp3|webm)$/i, '.mp3');
 
   return getRootDataUrl('music', 'out', fileName) ?? getAssetUrl(join('music', 'bgm-mp3', mp3FileName));
-};
-
-export const getV6BgmReportUrl = (assetPath: string): string => {
-  const normalized = assetPath.replace(/^reports\//, '');
-  return getReportsUrl(...normalized.split('/')) ?? getAssetUrl(join('reports', normalized));
 };
 
 export const getCardUrl = (id: number, variantId: string): string => {

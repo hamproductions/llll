@@ -5,7 +5,7 @@ import { Box, HStack, Stack, styled } from 'styled-system/jsx';
 import { Metadata } from '~/components/layout/Metadata';
 import { Input } from '~/components/ui/input';
 import { Text } from '~/components/ui/text';
-import { getBgmAudioUrl, getV6BgmReportUrl } from '~/utils/assets';
+import { getAssetUrl, getBgmAudioUrl } from '~/utils/assets';
 import type { PageData } from './+data';
 
 type Track = {
@@ -123,7 +123,7 @@ export function Page() {
     : selected?.normalPath;
   const selectedAudioUrl = selected && selectedAudioPath
     ? selected.source === 'v6'
-      ? getV6BgmReportUrl(selectedAudioPath)
+      ? getAssetUrl(selectedAudioPath)
       : getBgmAudioUrl(selectedAudioPath)
     : undefined;
 
@@ -163,7 +163,7 @@ export function Page() {
             <Box borderWidth="1px" borderColor="border.default" borderRadius="lg" overflow="hidden" bg="bg.subtle">
               {selected.coverPath ? (
                 <styled.img
-                  src={getV6BgmReportUrl(selected.coverPath)}
+                  src={getAssetUrl(selected.coverPath)}
                   alt={selected.title}
                   style={{
                     display: 'block',
@@ -280,7 +280,7 @@ export function Page() {
                       >
                         {track.coverPath ? (
                           <styled.img
-                            src={getV6BgmReportUrl(track.coverPath)}
+                            src={getAssetUrl(track.coverPath)}
                             alt=""
                             style={{ width: '40px', height: '40px', borderRadius: '4px', objectFit: 'cover' }}
                           />
