@@ -62,7 +62,7 @@ function getRowsForFamily(db: Database, family: MediaAssetFamily) {
 }
 
 export function getMediaAssetPage(families: MediaAssetFamily[]) {
-  const db = new Database(path.join(import.meta.dirname, '../../../data/db.sqlite3'), { readonly: true });
+  const db = new Database(path.join(process.cwd(), '../data/db.sqlite3'), { readonly: true });
 
   try {
     const sections = families.map((family) => {
