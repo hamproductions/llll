@@ -24,7 +24,7 @@ export function Page() {
     () =>
       createListCollection({
         items: Array.from(new Set(songs.map((song) => song.unitName).filter(Boolean)))
-          .sort((a, b) => String(a).localeCompare(String(b)))
+          .sort((a, b) => String(a).localeCompare(String(b), 'ja'))
           .map((unitName) => ({
             label: unitName!,
             value: unitName!

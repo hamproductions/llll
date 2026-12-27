@@ -54,7 +54,7 @@ export function Page() {
         items: Array.from(
           new Set(stickers.map((sticker) => sticker.characterName).filter(Boolean))
         )
-          .sort((a, b) => String(a).localeCompare(String(b)))
+          .sort((a, b) => String(a).localeCompare(String(b), 'ja'))
           .map((characterName) => ({
             label: characterName!,
             value: characterName!

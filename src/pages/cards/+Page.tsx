@@ -50,7 +50,7 @@ export function Page() {
             value: String(rarity),
             label: rarityMap.get(rarity!) ?? String(rarity)
           }))
-          .sort((a, b) => a.label.localeCompare(b.label))
+          .sort((a, b) => a.label.localeCompare(b.label, 'ja'))
       }),
     [cards, rarityMap]
   );
@@ -63,7 +63,7 @@ export function Page() {
             value: String(id),
             label: characterMap.get(id!) ?? String(id)
           }))
-          .sort((a, b) => a.label.localeCompare(b.label))
+          .sort((a, b) => a.label.localeCompare(b.label, 'ja'))
       }),
     [cards, characterMap]
   );
@@ -89,7 +89,7 @@ export function Page() {
 
     return [...filtered].sort((left, right) => {
       if (sortBy === 'name') {
-        return (left.name ?? '').localeCompare(right.name ?? '');
+        return (left.name ?? '').localeCompare(right.name ?? '', 'ja');
       }
 
       if (sortBy === 'rarity') {

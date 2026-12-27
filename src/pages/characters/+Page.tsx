@@ -23,7 +23,7 @@ export function Page() {
         items: Array.from(
           new Set(characters.map((character) => character.generationName).filter(Boolean))
         )
-          .sort((a, b) => String(a).localeCompare(String(b)))
+          .sort((a, b) => String(a).localeCompare(String(b), 'ja'))
           .map((generationName) => ({
             label: generationName!,
             value: generationName!
