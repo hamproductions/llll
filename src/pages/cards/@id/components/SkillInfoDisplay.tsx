@@ -134,7 +134,7 @@ function SkillInfoDisplay({ skillInfo, title, showEffectDetails = false }: Skill
             alt="Skill Icon"
             maxW="12"
           />
-          <Stack gap="0">
+          <Stack gap="0" minW="0">
             <Text fontSize="md" fontWeight="semibold">
               {t('skill_level')}: {selectedSkill.skillLevel} | {t('skill_cost')}:{' '}
               {selectedSkill.skillCost}
@@ -164,11 +164,11 @@ function SkillInfoDisplay({ skillInfo, title, showEffectDetails = false }: Skill
               if (!hasDetailsToShow) return null; // Don't render the Box if no content
 
               return (
-                <HStack key={effect.id} alignItems="flex-start" pl="2">
+                <HStack key={effect.id} alignItems="flex-start" pl="2" flexDirection={{ base: 'column', md: 'row' }}>
                   {resourceId && (
                     <styled.img src={getPicUrl(resourceId.toString(), 'token')} maxW="12" />
                   )}
-                  <Stack>
+                  <Stack minW="0">
                     {showEffectDetails && (
                       <Text fontSize="sm" fontWeight="medium">
                         {t('effect_id')}: {effect.id} | {t('action_type')}: {effect.actionType} |{' '}

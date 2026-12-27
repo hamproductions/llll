@@ -58,7 +58,7 @@ export function RecursiveSkillEffectDisplay({
 
   const subEffectContent = detail.subEffect &&
     (showEffectDetails || (subEffectDetails && subEffectDetails.length > 0)) && (
-      <Box ml="2" pl="4">
+      <Box ml={{ base: '0', md: '2' }} pl={{ base: '2', md: '4' }}>
         {showEffectDetails && (
           <Text color="fg.muted" fontSize="xs" fontWeight="medium">
             {t('sub_effect_details')}: {detail.subEffect.actionType} (Order:{' '}
@@ -113,7 +113,7 @@ export function RecursiveSkillEffectDisplay({
                   {t('order_id')}: {effect.orderId}
                 </Text>
               )}
-              <HStack alignItems="flex-start">
+              <HStack alignItems="flex-start" flexDirection={{ base: 'column', md: 'row' }}>
                 {resourceId && (
                   <styled.img
                     src={getPicUrl(resourceId.toString(), 'token')}
@@ -121,7 +121,7 @@ export function RecursiveSkillEffectDisplay({
                     maxW="12"
                   />
                 )}
-                <Stack gap={0}>{effectDetails}</Stack>
+                <Stack gap={0} minW="0">{effectDetails}</Stack>
               </HStack>
             </Box>
           );
@@ -134,13 +134,13 @@ export function RecursiveSkillEffectDisplay({
       if (!hasSkillContent) return null;
 
       return (
-        <HStack key={subSkill.id} alignItems="flex-start">
+        <HStack key={subSkill.id} alignItems="flex-start" flexDirection={{ base: 'column', md: 'row' }}>
           <styled.img
             src={getPicUrl(detail.subSeries?.skillIcon?.toString() ?? '', 'skillIcon')}
             alt="Skill Icon"
             maxW="12"
           />
-          <Stack gap={0}>
+          <Stack gap={0} minW="0">
             <Text fontSize="xs" fontWeight="semibold">
               {t('skill_level')}: {subSkill.skillLevel} | {t('skill_cost')}: {subSkill.skillCost}
             </Text>
@@ -155,7 +155,7 @@ export function RecursiveSkillEffectDisplay({
   const subSeriesContent = detail.subSeries &&
     (showEffectDetails || (subSeriesSkills && subSeriesSkills.length > 0)) && (
       <HStack alignItems="flex-start">
-        <Stack gap={0}>
+        <Stack gap={0} minW="0">
           <Text color="fg.muted" fontSize="xs" fontWeight="medium">
             {detail.subSeries.series.name}{' '}
             {showEffectDetails && <>(ID: {detail.subSeries.series.id})</>}
@@ -206,7 +206,7 @@ export function RecursiveSkillEffectDisplay({
 
   const subParamsEffectsContent = detail.subParamsEffects &&
     (showEffectDetails || (subParamsEffectsDetails && subParamsEffectsDetails.length > 0)) && (
-      <Box pl="4">{subParamsEffectsDetails}</Box>
+      <Box pl={{ base: '2', md: '4' }}>{subParamsEffectsDetails}</Box>
     );
 
   const hasAnyContent = mainText || subEffectContent || subSeriesContent || subParamsEffectsContent;
