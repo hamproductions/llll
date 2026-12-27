@@ -1,6 +1,6 @@
 import type { ErrorInfo } from 'react';
 import React from 'react';
-import { FaArrowsRotate, FaCopy, FaTrash } from 'react-icons/fa6';
+import { FaArrowsRotate, FaCopy } from 'react-icons/fa6';
 import type { WithTranslation } from 'react-i18next';
 import { withTranslation } from 'react-i18next';
 import { Button } from '../ui/button';
@@ -76,16 +76,6 @@ class ErrorBoundaryInner extends React.Component<
               <Button onClick={() => window.location.reload()}>
                 <FaArrowsRotate />
                 {this.props.t('error_page.reload')}
-              </Button>
-              <Button
-                variant="subtle"
-                onClick={() => {
-                  localStorage.clear();
-                  window.location.reload();
-                }}
-              >
-                <FaTrash />
-                {this.props.t('error_page.clear')}
               </Button>
             </Wrap>
           </Stack>
