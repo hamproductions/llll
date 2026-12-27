@@ -26,3 +26,5 @@ afterEach(async () => {
 
   await cleanup(); // clear testing data after each test run
 });
+
+vi.mock('vike-react/usePageContext', () => ({ usePageContext: () => ({ urlPathname: '/' }) }));
