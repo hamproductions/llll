@@ -1,7 +1,7 @@
 import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF, type GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 import { createToonMaterial, createOutlineMaterial } from './ToonMaterial';
 import { ExpressionController, type ExpressionData } from './ExpressionController';
 
@@ -71,8 +71,26 @@ function ModelErrorFallback() {
   );
 }
 
+// One costume file holds leftover meshes whose skin lists no bones, and GLTFLoader gives up on the whole model.
+function withoutBonelessMeshes({ json }: GLTFParser) {
+  const skins: { joints?: number[] }[] = json.skins ?? [];
+  const nodes: { skin?: number; mesh?: number }[] = json.nodes ?? [];
+  for (const node of nodes) {
+    if (node.skin === undefined || skins[node.skin].joints?.length) continue;
+    delete node.mesh;
+    delete node.skin;
+  }
+  for (const skin of skins) skin.joints ??= [];
+  return { name: 'without-boneless-meshes' };
+}
+
 // React Three Fiber reports every thrown load error to the browser, even when a boundary catches it.
 export class ModelLoader extends GLTFLoader {
+  constructor(manager?: THREE.LoadingManager) {
+    super(manager);
+    this.register(withoutBonelessMeshes);
+  }
+
   override load(url: string, onLoad: (model: GLTF) => void, onProgress?: (event: ProgressEvent) => void) {
     super.load(url, onLoad, onProgress, (error) => {
       console.warn(`Failed to load model: ${url}`, error);
