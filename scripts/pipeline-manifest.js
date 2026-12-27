@@ -1184,7 +1184,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-StoryVoices]',
     localDir: 'data/story/voice',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '48k'
   },
   {
     key: 'se-gacha',
@@ -1192,7 +1193,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-SeGacha]',
     localDir: 'data/sound/effects',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '64k'
   },
   {
     key: 'se-adv',
@@ -1200,7 +1202,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-SeAdv]',
     localDir: 'data/sound/effects',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '64k'
   },
   {
     key: 'se-quest',
@@ -1208,7 +1211,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-SeQuest]',
     localDir: 'data/sound/effects',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '64k'
   },
   {
     key: 'se-extra-ui',
@@ -1216,7 +1220,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-SeExtraUi]',
     localDir: 'data/sound/effects',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '64k'
   },
   {
     key: 'se-rhythm',
@@ -1224,7 +1229,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-SeRhythm]',
     localDir: 'data/sound/effects',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '64k'
   },
   {
     key: 'se-fes',
@@ -1232,7 +1238,8 @@ export const acbAssetPipelines = [
     logPrefix: '[GetAssets-SeFes]',
     localDir: 'data/sound/effects',
     sourceExt: 'acb',
-    outputExt: 'webm'
+    outputExt: 'webm',
+    audioBitrate: '64k'
   }
 ];
 
@@ -1377,38 +1384,6 @@ export const videoAssetPipelines = [
     outputExt: 'mp4'
   },
   {
-    key: 'rc-lyric-video',
-    pattern: '__rc%',
-    logPrefix: '[GetAssets-RcLyricVideo]',
-    localDir: 'data/music/lyric-videos',
-    sourceExt: 'mp4',
-    outputExt: 'mp4'
-  },
-  {
-    key: 'overture-video',
-    pattern: '__%overture%',
-    logPrefix: '[GetAssets-OvertureVideo]',
-    localDir: 'data/music/lyric-videos',
-    sourceExt: 'mp4',
-    outputExt: 'mp4'
-  },
-  {
-    key: 'ppadv-movie-texture-video',
-    pattern: '__sc_ppadv%',
-    logPrefix: '[GetAssets-PpadvMovieTextureVideo]',
-    localDir: 'data/story/ppadv-videos',
-    sourceExt: 'mp4',
-    outputExt: 'mp4'
-  },
-  {
-    key: 'character-special-texture-video',
-    pattern: '__sp_%',
-    logPrefix: '[GetAssets-CharacterSpecialTextureVideo]',
-    localDir: 'data/characters/videos/special-textures',
-    sourceExt: 'mp4',
-    outputExt: 'mp4'
-  },
-  {
     key: 'select-ticket-top-video',
     pattern: 'picture_selectticket_top_%',
     logPrefix: '[GetAssets-SelectTicketTopVideo]',
@@ -1416,14 +1391,6 @@ export const videoAssetPipelines = [
     sourceExt: 'usm',
     outputExt: 'mp4'
   },
-  {
-    key: 'movie-texture-video',
-    pattern: '__movtex%',
-    logPrefix: '[GetAssets-MovieTextureVideo]',
-    localDir: 'data/story/movie-textures',
-    sourceExt: 'mp4',
-    outputExt: 'mp4'
-  }
 ];
 
 export const uploadTargets = [
@@ -1564,13 +1531,10 @@ export const uploadTargets = [
   { local: 'data/characters/profile-shapes', gcs: 'characters/profile-shapes' },
   { local: 'data/characters/profile-effects', gcs: 'characters/profile-effects' },
   { local: 'data/characters/introduction-videos', gcs: 'characters/introduction-videos' },
-  { local: 'data/characters/videos/special-textures', gcs: 'characters/videos/special-textures' },
   { local: 'data/story/digest-videos', gcs: 'story/digest-videos' },
-  { local: 'data/story/ppadv-videos', gcs: 'story/ppadv-videos' },
-  { local: 'data/story/movie-textures', gcs: 'story/movie-textures' },
   { local: '../data/assets/photo_10512/final', gcs: 'photo_10512' },
   { local: '../data/music/mp3', gcs: 'music/mp3' },
-  { local: '../data/music/out', gcs: 'music/wav' },
+  { local: 'data/music/bgm-mp3', gcs: 'music/bgm-mp3' },
   { local: 'data/3d', gcs: '3d' },
   { local: 'data/spine', gcs: 'spine' }
 ];

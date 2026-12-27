@@ -154,7 +154,8 @@ async function uploadDirectory(
   gcsPrefix = '',
   concurrency = 10,
   syncDelete = true,
-  dryRun = false
+  dryRun = false,
+  force = false
 ) {
   const files = [];
   for await (const filePath of walkDir(localDir)) {
@@ -178,7 +179,7 @@ async function uploadDirectory(
     const destination = gcsPrefix ? join(gcsPrefix, relativePath) : relativePath;
     localFileDestinations.add(destination);
 
-    if (existingFiles.has(destination)) {
+    if (existingFiles.has(destination) && !force) {
       skipped++;
     } else {
       filesToUpload.push({ filePath, destination });
@@ -249,7 +250,7 @@ async function uploadDirectory(
 
   // Upload files in batches with controlled concurrency
   if (filesToUpload.length > 0) {
-    console.log(`\nUploading ${filesToUpload.length} new files...`);
+    console.log(`\nUploading ${filesToUpload.length} ${force ? 'files' : 'new files'}...`);
     for (let i = 0; i < filesToUpload.length; i += concurrency) {
       const batch = filesToUpload.slice(i, Math.min(i + concurrency, filesToUpload.length));
       const { successes, failures } = await uploadBatch(batch, i, filesToUpload.length);
@@ -314,6 +315,7 @@ Options:
   --concurrency, -c <n>   Number of concurrent operations (default: 10)
   --no-delete             Don't delete files from GCS that don't exist locally
   --dry-run               Show what would be uploaded/deleted without making changes
+  --force                 Upload files even when the destination already exists
 
 Environment Variables:
   UPLOAD_CONCURRENCY      Number of concurrent operations (default: 10)
@@ -336,6 +338,9 @@ Examples:
 
   # Dry run to see what would change
   node upload-to-gcs.js --dry-run
+
+  # Replace existing compressed media objects
+  node upload-to-gcs.js data/gacha/videos/top-anime gacha/videos/top-anime --force
     `);
     return;
   }
@@ -344,6 +349,7 @@ Examples:
   let customConcurrency = concurrency;
   let syncDelete = true;
   let dryRun = false;
+  let force = false;
 
   const concurrencyFlagIndex = args.findIndex((arg) => arg === '--concurrency' || arg === '-c');
   if (concurrencyFlagIndex !== -1 && args[concurrencyFlagIndex + 1]) {
@@ -364,9 +370,16 @@ Examples:
     console.log('🔍 DRY RUN MODE - No changes will be made\n');
   }
 
+  const forceIndex = args.indexOf('--force');
+  if (forceIndex !== -1) {
+    force = true;
+    args.splice(forceIndex, 1);
+  }
+
   if (args.length === 0) {
     console.log('Syncing all assets to Google Cloud Storage...\n');
     console.log(`Mode: ${syncDelete ? 'Full sync (upload + delete)' : 'Upload only'}`);
+    console.log(`Force upload: ${force ? 'yes' : 'no'}`);
     console.log(`Concurrency: ${customConcurrency} parallel operations\n`);
 
     for (const { local, gcs } of uploadTargets) {
@@ -379,7 +392,7 @@ Examples:
           if (dryRun) {
             console.log('(Dry run - no actual changes will be made)');
           }
-          await uploadDirectory(local, gcs, customConcurrency, syncDelete, dryRun);
+          await uploadDirectory(local, gcs, customConcurrency, syncDelete, dryRun, force);
         }
       } catch (error) {
         console.log(`Skipping ${local}: ${error.message}`);
@@ -389,11 +402,12 @@ Examples:
     const [localPath, gcsPath] = args;
     console.log(`Syncing ${localPath} to gs://${BUCKET_NAME}/${gcsPath || ''}`);
     console.log(`Mode: ${syncDelete ? 'Full sync (upload + delete)' : 'Upload only'}`);
+    console.log(`Force upload: ${force ? 'yes' : 'no'}`);
     console.log(`Concurrency: ${customConcurrency} parallel operations\n`);
     if (dryRun) {
       console.log('(Dry run - no actual changes will be made)\n');
     }
-    await uploadDirectory(localPath, gcsPath, customConcurrency, syncDelete, dryRun);
+    await uploadDirectory(localPath, gcsPath, customConcurrency, syncDelete, dryRun, force);
   }
 
   console.log(`\nAll files are now available at: https://storage.googleapis.com/${BUCKET_NAME}/`);

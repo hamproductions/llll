@@ -190,7 +190,7 @@ export async function fetchSharedAssets() {
             '-c:a',
             'libopus',
             '-b:a',
-            '96k',
+            assetConfig.audioBitrate ?? '96k',
             '-n',
             destFilePath
           ]);
