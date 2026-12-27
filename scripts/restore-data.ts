@@ -75,6 +75,10 @@ async function restoreMasterTables(db: Database) {
     db.transaction(() => {
       for (const row of rows) insert.run(...fields.map((field) => toSqlValue(row[field ?? ''])));
     })();
+
+    for (const column of columns.filter(({ name }) => name.endsWith('Id'))) {
+      db.run(`CREATE INDEX "${name}_${column.name}" ON "${name}" ("${column.name}")`);
+    }
   }
 }
 
@@ -92,6 +96,22 @@ async function readAssetEntries() {
   }
 
   return [...entries.values()];
+}
+
+// The published asset lists leave out some pictures that other pages look up by name.
+async function readUnlistedEntries(entries: AssetEntry[]): Promise<AssetEntry[]> {
+  const listed = new Set(entries.map((entry) => entry.label));
+  const { sections } = await readPage('gallery');
+  const { events } = await readPage('grand-prix');
+  const labels: string[] = [
+    ...sections
+      .find((section: { key: string }) => section.key === 'profile-custom')
+      .files.map((file: string) => file.replace(/\.webp$/, '')),
+    ...events.map((event: { logoId: string }) => `image_grand_prix_logo_${event.logoId}`)
+  ];
+  return labels
+    .filter((label) => !listed.has(label))
+    .map((label, index) => ({ uid: -1 - index, label, ext: 'png', size: 0, categories: [], assetPath: '' }));
 }
 
 async function restoreBundles(db: Database, entries: AssetEntry[]) {
@@ -200,7 +220,7 @@ async function main() {
 
   const db = new Database(DB_PATH);
   await restoreMasterTables(db);
-  await restoreBundles(db, entries);
+  await restoreBundles(db, [...entries, ...(await readUnlistedEntries(entries))]);
   db.close();
 
   await restoreVoices();
