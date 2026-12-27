@@ -1,21 +1,19 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { useLoader } from '@react-three/fiber';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Box, HStack, Stack } from 'styled-system/jsx';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { Viewport } from './Viewport';
 import { ViewerMessage } from './ViewerMessage';
-import { CharacterModel, type CharacterModelHandle } from './CharacterModel';
+import { CharacterModel, ModelLoader, type CharacterModelHandle } from './CharacterModel';
 import { createToonMaterial } from './ToonMaterial';
 import type { Asset3D } from '~/pages/model-viewer/+data';
 import { get3dAssetUrl } from '~/utils/assets';
 
-class ModelErrorBoundary extends Component<{ children: ReactNode; resetKey?: string; onError: () => void }, { hasError: boolean }> {
+class ModelErrorBoundary extends Component<{ children: ReactNode; resetKey?: string }, { hasError: boolean }> {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch() { this.props.onError(); }
   componentDidUpdate(prevProps: { resetKey?: string }) {
     if (prevProps.resetKey !== this.props.resetKey) this.setState({ hasError: false });
   }
@@ -295,14 +293,13 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
               </ModelErrorBoundary>
             )}
             */}
-            <ModelErrorBoundary
-              resetKey={`${selectedAssetId}-${attempt}`}
-              onError={() => setFailedAssetId(selectedAssetId)}
-            >
+            <ModelErrorBoundary resetKey={`${selectedAssetId}-${attempt}`}>
               {modelUrl ? (
                 <CharacterModel
+                  key={`${selectedAssetId}-${attempt}`}
                   ref={modelRef}
                   url={modelUrl}
+                  onLoadError={() => setFailedAssetId(selectedAssetId)}
                   extraUrls={selectedAsset?.extraGlbs?.map(g =>
                     selectedAsset.category === 'unknown' ? `/3d/${g}` : get3dAssetUrl(g)
                   )}
@@ -318,7 +315,7 @@ export function ViewerUI({ assets, categories }: ViewerUIProps) {
           <ViewerMessage
             text="This model did not load. Check your connection."
             onRetry={() => {
-              useLoader.clear(GLTFLoader, modelUrl);
+              useLoader.clear(ModelLoader, modelUrl);
               setFailedAssetId(null);
               setAttempt((count) => count + 1);
             }}

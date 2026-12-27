@@ -1,7 +1,7 @@
 import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { createToonMaterial, createOutlineMaterial } from './ToonMaterial';
 import { ExpressionController, type ExpressionData } from './ExpressionController';
 
@@ -23,6 +23,7 @@ interface CharacterModelProps {
   textureMap?: Record<string, Record<string, string>>;
   expression?: ExpressionData | null;
   expressionFrame?: number;
+  onLoadError?: () => void;
 }
 
 export interface CharacterModelHandle {
@@ -70,11 +71,30 @@ function ModelErrorFallback() {
   );
 }
 
-export const CharacterModel = forwardRef<CharacterModelHandle, CharacterModelProps>(
-  function CharacterModel({ url, extraUrls, textures: explicitTextures, textureDir, textureFiles, textureMap: assetTextureMap, expression, expressionFrame = 0 }, ref) {
-    const gltf = useLoader(GLTFLoader, url, undefined, (error) => {
+// React Three Fiber reports every thrown load error to the browser, even when a boundary catches it.
+export class ModelLoader extends GLTFLoader {
+  override load(url: string, onLoad: (model: GLTF) => void, onProgress?: (event: ProgressEvent) => void) {
+    super.load(url, onLoad, onProgress, (error) => {
       console.warn(`Failed to load model: ${url}`, error);
+      onLoad(null as unknown as GLTF);
     });
+  }
+}
+
+export const CharacterModel = forwardRef<CharacterModelHandle, CharacterModelProps>(
+  function CharacterModel({ onLoadError, ...props }, ref) {
+    const gltf = useLoader(ModelLoader, props.url) as GLTF | null;
+
+    useEffect(() => {
+      if (!gltf) onLoadError?.();
+    }, [gltf]);
+
+    return gltf && <LoadedModel {...props} gltf={gltf} ref={ref} />;
+  }
+);
+
+const LoadedModel = forwardRef<CharacterModelHandle, Omit<CharacterModelProps, 'onLoadError'> & { gltf: GLTF }>(
+  function LoadedModel({ url, gltf, extraUrls, textures: explicitTextures, textureDir, textureFiles, textureMap: assetTextureMap, expression, expressionFrame = 0 }, ref) {
     const groupRef = useRef<THREE.Group>(null);
     const controllerRef = useRef<ExpressionController | null>(null);
     const textureCache = useRef<Map<string, THREE.Texture>>(new Map());
