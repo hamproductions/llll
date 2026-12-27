@@ -34,8 +34,18 @@ async function readManifest(): Promise<SpineAsset[]> {
   }
 }
 
+// Some folders also hold the figures of other characters.
+function withOwnFiles(asset: SpineAsset): SpineAsset {
+  const name = String(asset.metadata.characterName ?? '').toLowerCase();
+  const texture = asset.textures.find((file) => file.includes(`_${name}_`));
+  if (asset.textures.length < 2 || !name || !texture) return asset;
+
+  const base = texture.replace(/\.png$/, '');
+  return { ...asset, skelPath: `${base}_json.skel.json`, atlasPath: `${base}.atlas`, textures: [texture] };
+}
+
 async function data() {
-  const assets = await readManifest();
+  const assets = (await readManifest()).map(withOwnFiles);
   const categories = [...new Set(assets.map((a) => a.category))].sort();
 
   return { assets, categories };

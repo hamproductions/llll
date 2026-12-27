@@ -12,6 +12,8 @@ interface SpinePlayerWidgetProps {
   onAnimationsLoaded?: (animations: string[], skins: string[]) => void;
 }
 
+const FULLSCREEN_BUTTON = '.spine-player-button-icon-fullscreen';
+
 export function SpinePlayerWidget({
   skelUrl,
   atlasUrl,
@@ -58,6 +60,7 @@ export function SpinePlayerWidget({
     });
 
     playerRef.current = player;
+    if (!document.fullscreenEnabled) containerRef.current.querySelector(FULLSCREEN_BUTTON)?.remove();
 
     return () => {
       player.dispose();
