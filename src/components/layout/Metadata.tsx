@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { usePageContext } from 'vike-react/usePageContext';
 import { VERSION } from '../../version';
 
 export function Metadata(props: { title?: string; description?: string; imageUrl?: string }) {
@@ -6,7 +7,8 @@ export function Metadata(props: { title?: string; description?: string; imageUrl
   const title = props.title ?? t('title', { titlePrefix: t('defaultTitlePrefix') });
   const description = props.description ?? t('description');
   const siteName = t('site_name');
-  const url = 'https://hamproductions.github.io/llll-chart/';
+  const { urlPathname } = usePageContext();
+  const url = `https://hamproductions.github.io/llll${urlPathname.replace(/\/?$/, '/')}`;
 
   return (
     <>
