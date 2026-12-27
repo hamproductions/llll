@@ -218,6 +218,8 @@
     "pause": "一時停止",
     "restart": "再開",
     "video_not_supported": "お使いのブラウザはビデオ要素をサポートしていません。",
-    "audio_not_supported": "お使いのブラウザはオーディオ要素をサポートしていません。"
+    "audio_not_supported": "お使いのブラウザはオーディオ要素をサポートしていません。",
+    "video_unavailable": "この動画は再生できません。",
+    "audio_unavailable": "再生できる音声がありません。"
   }
 }

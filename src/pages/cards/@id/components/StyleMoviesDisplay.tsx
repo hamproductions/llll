@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { StyleMovie } from '../+data';
-import { Box, HStack, Stack, styled } from 'styled-system/jsx';
+import { Box, Center, HStack, Stack, styled } from 'styled-system/jsx';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { getCardVideoUrl, getCardAudioUrl, getCardImageUrl } from '~/utils/assets';
@@ -15,6 +15,10 @@ interface StyleMoviesDisplayProps {
 interface VideoPlayerProps {
   cardId: number;
   movie: StyleMovie;
+}
+
+function playMedia(media: HTMLMediaElement | null) {
+  media?.play().catch((error) => console.warn('Media did not play:', error));
 }
 
 function getRarity(cardId: number): number {
@@ -35,6 +39,8 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
   const [activeVideo, setActiveVideo] = useState<'in' | 'loop'>('in');
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAudioFinished, setIsAudioFinished] = useState(false);
+  const [hasVideoFailed, setHasVideoFailed] = useState(false);
+  const [failedAudioCount, setFailedAudioCount] = useState(0);
 
   const rarity = getRarity(cardId);
 
@@ -88,6 +94,8 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
     setActiveVideo('in');
     setIsPlaying(false);
     setIsAudioFinished(false);
+    setHasVideoFailed(false);
+    setFailedAudioCount(0);
 
     // Preload loop video
     if (loopVideoRef.current && loopVideoPath) {
@@ -103,7 +111,7 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
     if (loopVideoSrc) {
       setActiveVideo('loop');
       if (isPlaying) {
-        void loopVideoRef.current?.play();
+        playMedia(loopVideoRef.current);
       }
     }
   };
@@ -114,11 +122,16 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
       setCurrentAudioIndex(nextIndex);
       if (audioRef.current) {
         audioRef.current.src = audioSrcs[nextIndex];
-        void audioRef.current.play();
+        if (isPlaying) playMedia(audioRef.current);
       }
     } else {
       setIsAudioFinished(true);
     }
+  };
+
+  const handleAudioError = () => {
+    setFailedAudioCount((count) => count + 1);
+    handleAudioEnded();
   };
 
   const handlePlayPause = () => {
@@ -128,9 +141,9 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
       videoToControl?.pause();
       audioRef.current?.pause();
     } else {
-      void videoToControl?.play();
+      playMedia(videoToControl);
       if (audioRef.current && !isAudioFinished) {
-        void audioRef.current.play();
+        playMedia(audioRef.current);
       }
     }
     setIsPlaying(!isPlaying);
@@ -155,14 +168,15 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
     setCurrentAudioIndex(0);
     setActiveVideo('in');
     setIsAudioFinished(false);
+    setFailedAudioCount(0);
 
     const videoToPlay = inVideoRef.current;
 
     if (videoToPlay) {
-      void videoToPlay.play();
+      playMedia(videoToPlay);
     }
     if (audioRef.current) {
-      void audioRef.current.play();
+      playMedia(audioRef.current);
     }
     setIsPlaying(true);
   };
@@ -197,6 +211,7 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
                   ref={inVideoRef}
                   src={inVideoSrc}
                   onEnded={handleInVideoEnded}
+                  onError={() => setHasVideoFailed(true)}
                   playsInline
                   preload="auto"
                   muted // Mute inline video to allow audio to be controlled by the single audio element
@@ -213,6 +228,7 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
                 <styled.video
                   ref={loopVideoRef}
                   src={loopVideoSrc}
+                  onError={() => setHasVideoFailed(true)}
                   loop
                   playsInline
                   preload="auto"
@@ -225,6 +241,7 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
                   height="100%"
                 />
               )}
+              {hasVideoFailed && <VideoMessage />}
             </Box>
           </>
         )}
@@ -234,9 +251,15 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
             src={audioSrcs[0]}
             preload="auto"
             onEnded={handleAudioEnded}
+            onError={handleAudioError}
           >
             {t('media_controls.audio_not_supported')}
           </styled.audio>
+        )}
+        {audioSrcs.length > 0 && failedAudioCount >= audioSrcs.length && (
+          <Text color="fg.muted" fontSize="sm">
+            {t('media_controls.audio_unavailable')}
+          </Text>
         )}
 
         <HStack justifyContent="space-between" mt="2">
@@ -245,6 +268,16 @@ function VideoPlayer({ cardId, movie }: VideoPlayerProps) {
         </HStack>
       </Stack>
     </Stack>
+  );
+}
+
+function VideoMessage() {
+  const { t } = useTranslation();
+
+  return (
+    <Center position="absolute" inset="0" zIndex="101" p="4" color="white" bg="black" textAlign="center">
+      {t('media_controls.video_unavailable')}
+    </Center>
   );
 }
 
@@ -258,6 +291,7 @@ function HomeVideoPlayer({ cardId, homeVariant }: HomeVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
   const rarity = getRarity(cardId);
@@ -275,6 +309,7 @@ function HomeVideoPlayer({ cardId, homeVariant }: HomeVideoPlayerProps) {
     }
 
     setVideoSrc(videoPath);
+    setHasFailed(false);
     setIsPlaying(false);
 
     if (videoRef.current) {
@@ -287,7 +322,7 @@ function HomeVideoPlayer({ cardId, homeVariant }: HomeVideoPlayerProps) {
       if (isPlaying) {
         videoRef.current.pause();
       } else {
-        void videoRef.current.play();
+        playMedia(videoRef.current);
       }
       setIsPlaying(!isPlaying);
     }
@@ -297,7 +332,7 @@ function HomeVideoPlayer({ cardId, homeVariant }: HomeVideoPlayerProps) {
     if (videoRef.current) {
       videoRef.current.pause();
       videoRef.current.currentTime = 0;
-      void videoRef.current.play();
+      playMedia(videoRef.current);
       setIsPlaying(true);
     }
   };
@@ -329,6 +364,7 @@ function HomeVideoPlayer({ cardId, homeVariant }: HomeVideoPlayerProps) {
               <styled.video
                 ref={videoRef}
                 src={videoSrc}
+                onError={() => setHasFailed(true)}
                 loop
                 playsInline
                 preload="auto"
@@ -341,9 +377,10 @@ function HomeVideoPlayer({ cardId, homeVariant }: HomeVideoPlayerProps) {
                 {t('media_controls.video_not_supported')}
               </styled.video>
             )}
+            {hasFailed && <VideoMessage />}
           </Box>
         )}
-        {videoSrc && (
+        {videoSrc && !hasFailed && (
           <HStack justifyContent="space-between" mt="2">
             <Button onClick={handlePlayPause}>{isPlaying ? t('media_controls.pause') : t('media_controls.play')}</Button>
             <Button onClick={handleRestart}>{t('media_controls.restart')}</Button>

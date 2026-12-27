@@ -214,6 +214,8 @@
     "pause": "Pause",
     "restart": "Restart",
     "video_not_supported": "Your browser does not support the video element.",
-    "audio_not_supported": "Your browser does not support the audio element."
+    "audio_not_supported": "Your browser does not support the audio element.",
+    "video_unavailable": "This video cannot be played.",
+    "audio_unavailable": "There is no sound to play here."
   }
 }
