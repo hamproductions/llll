@@ -364,6 +364,7 @@ export function LiveStageStudio({
           right="0"
           bottom="0"
           gap="3"
+          flexWrap="wrap"
           alignItems="center"
           borderTopWidth="1px"
           borderColor="rgba(255,255,255,0.12)"
