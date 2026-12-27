@@ -16,7 +16,7 @@ interface LimitBreakSelectorProps {
 export function LimitBreakSelector({ collection, value, onValueChange }: LimitBreakSelectorProps) {
   return (
     <Flex mb="4">
-      <RadioGroup.Root value={value} onValueChange={onValueChange} orientation="horizontal">
+      <RadioGroup.Root value={value} onValueChange={onValueChange} orientation="horizontal" flexWrap="wrap">
         {collection.items.map((item) => (
           <RadioGroup.Item key={item.value} value={item.value}>
             <RadioGroup.ItemControl />

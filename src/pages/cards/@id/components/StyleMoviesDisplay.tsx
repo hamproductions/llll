@@ -397,12 +397,12 @@ function StyleMoviesDisplay({ cardId, movies, title }: StyleMoviesDisplayProps) 
       <Text fontSize="2xl" fontWeight="bold">
         {title}
       </Text>
-      <HStack>
+      <HStack flexWrap="wrap" alignItems="stretch">
         {movies.map((movie) => (
           <VideoPlayer key={movie.id} cardId={cardId} movie={movie} />
         ))}
       </HStack>
-      <HStack>
+      <HStack flexWrap="wrap" alignItems="stretch">
         <HomeVideoPlayer cardId={cardId} homeVariant={0} />
         <HomeVideoPlayer cardId={cardId} homeVariant={1} />
       </HStack>

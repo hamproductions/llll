@@ -13,7 +13,7 @@ import { usePageContext } from 'vike-solid/usePageContext'
 function Page() {
   const { t } = useTranslation();
   return (
-    <Center w="100vw" h="100vh">
+    <Center w="full" minH="80vh">
       <Stack>
         <Text>{t('error_page.something_went_wrong')}</Text>
         <Link href="/">{t('error_page.go_back')}</Link>
