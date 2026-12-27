@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from 'vike-react/useData';
-import { Box, Grid, HStack, Stack, styled } from 'styled-system/jsx';
+import { Box, Grid, HStack, Stack } from 'styled-system/jsx';
 import { Metadata } from '~/components/layout/Metadata';
+import { CardThumbnail } from '~/components/library/CardThumbnail';
 import { Card } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
 import { Link } from '~/components/ui/link';
 import { createListCollection, Select } from '~/components/ui/select';
 import { Text } from '~/components/ui/text';
-import { getCardImageUrl } from '~/utils/assets';
 import type { PageData } from './+data';
 
 export function Page() {
@@ -277,18 +277,10 @@ export function Page() {
             <Link key={card.id} href={card.cardSeriesId ? `/cards/${card.cardSeriesId}` : undefined} style={{ textDecoration: 'none', color: 'inherit' }}>
               <Card.Root overflow="hidden" borderRadius="2xl" h="full" cursor="pointer" _hover={{ shadow: 'md' }} transition="shadow 0.2s">
                 {card.cardSeriesId ? (
-                  <styled.img
-                    src={getCardImageUrl(card.cardSeriesId, awakened ? 1 : 0)}
+                  <CardThumbnail
+                    cardSeriesId={card.cardSeriesId}
+                    variant={awakened ? 1 : 0}
                     alt={card.name ?? `Card ${card.cardSeriesId}`}
-                    w="full"
-                    display="block"
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (!img.dataset.fallback) {
-                        img.dataset.fallback = '1';
-                        img.src = getCardImageUrl(card.cardSeriesId!, awakened ? 0 : 1);
-                      }
-                    }}
                   />
                 ) : null}
                 <Card.Body p="2.5">

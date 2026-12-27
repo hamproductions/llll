@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useData } from 'vike-react/useData';
-import { Box, Grid, HStack, Stack, styled } from 'styled-system/jsx';
+import { Box, Grid, HStack, Stack } from 'styled-system/jsx';
 import { createListCollection, Select } from '~/components/ui/select';
 import { Input } from '~/components/ui/input';
 import { Link } from '~/components/ui/link';
 import { CharacterImage } from '~/components/library/CharacterImage';
 import { Metadata } from '~/components/layout/Metadata';
+import { CardThumbnail } from '~/components/library/CardThumbnail';
 import { Text } from '~/components/ui/text';
-import { getCardImageUrl, getPicUrl } from '~/utils/assets';
+import { getPicUrl } from '~/utils/assets';
 import type { PageData } from './+data';
 
 export function Page() {
@@ -133,11 +134,10 @@ export function Page() {
                 _hover={{ shadow: 'lg', transform: 'translateY(-2px)' }}
               >
                 {character.representativeCardSeriesId ? (
-                  <styled.img
-                    src={getCardImageUrl(character.representativeCardSeriesId, 1)}
+                  <CardThumbnail
+                    cardSeriesId={character.representativeCardSeriesId}
+                    variant={1}
                     alt={character.displayLabel}
-                    w="full"
-                    display="block"
                     bg="bg.subtle"
                   />
                 ) : (

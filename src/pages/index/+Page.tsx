@@ -4,7 +4,7 @@ import { Metadata } from '~/components/layout/Metadata';
 import { Stack, Box, Grid, styled } from 'styled-system/jsx';
 import { FaBoxOpen, FaCompactDisc, FaFaceGrinWink, FaGamepad, FaGift, FaImages, FaMusic, FaPeopleGroup, FaPhotoFilm, FaRegFaceSmile, FaStar, FaTicket, FaWaveSquare } from 'react-icons/fa6';
 import { Link } from '~/components/ui/link';
-import { getPhotoStoryImageUrl } from '~/utils/assets';
+import { getPhotoStoryThumbnailUrl } from '~/utils/assets';
 
 export function Page() {
   const { t } = useTranslation();
@@ -89,7 +89,8 @@ export function Page() {
                 {photos.map((photoId) => (
                   <Box key={photoId} borderRadius="xl" overflow="hidden" bg="bg.subtle">
                     <styled.img
-                      src={getPhotoStoryImageUrl(photoId)}
+                      src={getPhotoStoryThumbnailUrl(photoId)}
+                      loading="lazy"
                       alt={`Photo ${photoId}`}
                       w="full"
                       aspectRatio="16/9"

@@ -136,6 +136,9 @@ export const getCardImageUrl = (id: number, variant: 0 | 1): string => {
   return getAssetUrl(join(`cards/${id}/images`, `image_card_full_${id}${variant}.webp`));
 };
 
+export const getCardThumbnailUrl = (id: number, variant: 0 | 1): string =>
+  getAssetUrl(join('cards/half', `image_card_half_${id}${variant}.webp`));
+
 export const getCardAudioUrl = (id: number, type: string): string => {
   return getAssetUrl(join(`cards/${id}/voice`, `vo_card_${id}_${type}.webm`));
 };
@@ -315,6 +318,9 @@ export const getPhotoStoryImageUrl = (photoId: number | string): string => {
   const fileName = `photo_${photoId}.png`;
   return getRootDataUrl('assets', 'photo_10512', 'final', fileName) ?? getAssetUrl(join('photo_10512', fileName));
 };
+
+export const getPhotoStoryThumbnailUrl = (photoId: number | string): string =>
+  join(import.meta.env.PUBLIC_ENV__BASE_URL ?? '/', 'photos', `photo_${photoId}.webp`);
 
 export const getLiveStageImageUrl = (liveStageId: number | string): string => {
   const fileName = `live_stage_image_${liveStageId}.webp`;

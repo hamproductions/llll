@@ -7,6 +7,7 @@ import { Card } from '~/components/ui/card';
 import { Link } from '~/components/ui/link';
 import { Tabs } from '~/components/ui/tabs';
 import { Text } from '~/components/ui/text';
+import { CardThumbnail } from '~/components/library/CardThumbnail';
 import { CharacterImage } from '~/components/library/CharacterImage';
 import { Metadata } from '~/components/layout/Metadata';
 import {
@@ -157,11 +158,10 @@ export function Page() {
                   <Link key={card.cardSeriesId} href={`/cards/${card.cardSeriesId}`}>
                     <Card.Root overflow="hidden" borderRadius="2xl">
                       {card.cardSeriesId ? (
-                        <styled.img
-                          src={getCardImageUrl(card.cardSeriesId, 1)}
+                        <CardThumbnail
+                          cardSeriesId={card.cardSeriesId}
+                          variant={1}
                           alt={card.name ?? 'Card'}
-                          w="full"
-                          display="block"
                           bg="bg.subtle"
                         />
                       ) : null}
