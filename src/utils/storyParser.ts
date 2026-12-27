@@ -85,6 +85,30 @@ export function parseScriptLine(line: string): StoryLine | null {
     };
   }
 
+  const noVoiceNarrationMatch = trimmed.match(/^\[ボイス無しメッセージ表示\s{2,}(.+?)\s+\d+(?:\.\d+)?\]$/);
+  if (noVoiceNarrationMatch) {
+    const text = noVoiceNarrationMatch[1];
+
+    return {
+      type: 'narration',
+      content: formatText(text),
+      raw: trimmed
+    };
+  }
+
+  const noVoiceMessageMatch = trimmed.match(/^\[ボイス無しメッセージ表示\s+([^\s]+)\s+(.+?)\s+\d+(?:\.\d+)?\]$/);
+  if (noVoiceMessageMatch) {
+    const characterName = noVoiceMessageMatch[1];
+    const text = noVoiceMessageMatch[2];
+
+    return {
+      type: 'dialogue',
+      content: formatText(text),
+      characterName,
+      raw: trimmed
+    };
+  }
+
   // Parse ノベルテキスト追加 format (older stories)
   const textMatch = trimmed.match(/^\[ノベルテキスト追加\s+(.+)\]$/);
   if (textMatch) {

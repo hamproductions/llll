@@ -40,6 +40,7 @@
 - Styling: PandaCSS with `styled-system/` generated utilities
 - 3D viewer: React Three Fiber in `src/features/model-viewer/`
 - Data directory: `data/` at repo root — extracted game assets, DB files, music
+- Story parser/rendering investigations must enumerate every active matching command in `data/story` with exact `data/story/story_main_<ScriptId>.txt:<line>` references, then map `ScriptId` through `AdvDatas.Id`/`AdvSeriesId` for viewer routes. Plain `rg data/story` misses ignored files; use `rg --no-ignore` or explicit `find ... -print0 | xargs -0 rg`.
 - Asset families use bundle label prefixes (e.g. `image_gacha_top_*`, `image_record_monthly_*`)
 - Known typecheck failures exist in `scripts/fetch-assets.ts`, `src/components/ui/styled/utils/create-style-context.tsx`, `src/lib/create-style-context.tsx`, `src/features/model-viewer/CharacterModel.tsx` — pre-existing, unrelated to route/UI work
 - The normal loop should not depend on a separate planning run before doing useful work
