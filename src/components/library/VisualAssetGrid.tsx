@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Grid, HStack, Stack, styled } from 'styled-system/jsx';
 import { Badge } from '~/components/ui/badge';
+import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { getAppAssetUrl } from '~/utils/assets';
 import type { VisualAssetEntry } from '~/utils/visualAssetPages';
@@ -51,12 +52,24 @@ function AssetTile({ entry }: { entry: VisualAssetEntry }) {
   );
 }
 
+const PAGE_SIZE = 120;
+
 export function VisualAssetGrid({ entries }: { entries: VisualAssetEntry[] }) {
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const remaining = entries.length - limit;
+
   return (
-    <Grid gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)', xl: 'repeat(6, 1fr)' }} gap="4">
-      {entries.map((entry) => (
-        <AssetTile key={`${entry.familyKey}-${entry.uid}`} entry={entry} />
-      ))}
-    </Grid>
+    <Stack gap="4">
+      <Grid gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)', xl: 'repeat(6, 1fr)' }} gap="4">
+        {entries.slice(0, limit).map((entry) => (
+          <AssetTile key={`${entry.familyKey}-${entry.uid}`} entry={entry} />
+        ))}
+      </Grid>
+      {remaining > 0 && (
+        <Button variant="outline" alignSelf="center" onClick={() => setLimit(limit + PAGE_SIZE)}>
+          Show more ({remaining.toLocaleString('en')} left)
+        </Button>
+      )}
+    </Stack>
   );
 }
