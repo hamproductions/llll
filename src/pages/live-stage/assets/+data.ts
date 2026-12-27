@@ -18,7 +18,7 @@ async function data() {
     { key: 'section-effects', title: 'Section Effects', pattern: 'section_effect_%', sourceExt: 'png', gcsDir: 'live/rhythm-game/section-effects' },
     { key: 'skill-effects', title: 'Skill Effects', pattern: 'skill_ui_effect_%', sourceExt: 'png', gcsDir: 'live/rhythm-game/skill-effects' },
     { key: 'skill-mode-icons', title: 'Skill Mode Icons', pattern: 'icon_mode_%', sourceExt: 'png', gcsDir: 'live/rhythm-game/skill-mode-icons' },
-    { key: 'difficulty-backgrounds', title: 'Difficulty Backgrounds', sourceExt: 'png', gcsDir: 'live/rhythm-game/difficulty-backgrounds' },
+    { key: 'difficulty-backgrounds', title: 'Difficulty Backgrounds', pattern: 'in_game_difficulty_bg_%', sourceExt: 'png', gcsDir: 'live/rhythm-game/difficulty-backgrounds' },
     { key: 'out-game-backgrounds', title: 'Out Game Backgrounds', pattern: 'out_game_bg_image_%', sourceExt: 'jpg', gcsDir: 'live/rhythm-game/out-game-backgrounds' },
     { key: 'dream-series-banners', title: 'Dream Series Banners', pattern: 'dream_series_banner_%', sourceExt: 'png', gcsDir: 'live/dream-series/banners' },
     { key: 'grade-challenge-backgrounds', title: 'Grade Challenge Backgrounds', pattern: 'image_grade_challenge_background_%', sourceExt: 'png', gcsDir: 'live/grade-challenge/backgrounds' },

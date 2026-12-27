@@ -10,7 +10,7 @@ async function data() {
     { key: 'deck-frame-icon', title: 'Deck Frame Icons', pattern: 'image_deck_frame_icon_%', sourceExt: 'png', gcsDir: 'assets/deck-frame-icon' },
     { key: 'card-sell-chara-frame', title: 'Card Sell Frames', pattern: 'image_card_sell_chara_frame_%', sourceExt: 'png', gcsDir: 'assets/card-sell-chara-frame' },
     { key: 'select-button', title: 'Select Buttons', pattern: 'image_quest_live_area_button_%', sourceExt: 'png', gcsDir: 'assets/select-button' },
-    { key: 'watch-design', title: 'Watch Design', sourceExt: 'png', gcsDir: 'assets/watch-design' },
+    { key: 'watch-design', title: 'Watch Design', pattern: 'ui_home_clock%', sourceExt: 'png', gcsDir: 'assets/watch-design' },
     { key: 'button', title: 'Buttons', sourceExt: 'png', categories: ['button'], gcsDir: 'assets/button' },
     { key: 'ui-map', title: 'UI Map Parts', pattern: '__ui_%', sourceExt: 'png', gcsDir: 'assets/ui-map' },
     { key: 'effects', title: 'UI Effects', pattern: '__effect_%', sourceExt: 'png', gcsDir: 'assets/effects' },

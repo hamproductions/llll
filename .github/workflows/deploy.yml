@@ -5,6 +5,7 @@ on:
 
 env:
   MASTER_DATA_REF: 798a0376cf0765cddf856d3607466c8b2ecd1b41
+  # Keep this commit: restore-data reads the PNG bundle list from its /ui-assets page, and later sites publish a shorter one.
   SITE_DATA_REF: 15fe43f07ac251feda1e23108ee9da362752b558
 
 jobs:
