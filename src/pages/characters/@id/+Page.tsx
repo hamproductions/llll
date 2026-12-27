@@ -7,6 +7,7 @@ import { Card } from '~/components/ui/card';
 import { Link } from '~/components/ui/link';
 import { Tabs } from '~/components/ui/tabs';
 import { Text } from '~/components/ui/text';
+import { CharacterImage } from '~/components/library/CharacterImage';
 import { Metadata } from '~/components/layout/Metadata';
 import {
   getCardImageUrl,
@@ -77,7 +78,7 @@ export function Page() {
 
           <Card.Root overflow="hidden" borderRadius="2xl">
             <Grid gridTemplateColumns={{ base: '1fr', lg: '280px minmax(0, 1fr)' }}>
-              <styled.img
+              <CharacterImage
                 src={
                   heroCardSeriesId
                     ? getCardImageUrl(heroCardSeriesId, 1)
@@ -92,7 +93,7 @@ export function Page() {
                 <Stack gap="5" h="full" justifyContent="center">
                   <Stack gap="4">
                     <HStack gap="3" alignItems="center">
-                      <styled.img
+                      <CharacterImage
                         src={getPicUrl(String(character.id), 'charaSymbol')}
                         alt={character.displayLabel}
                         w="56px"
@@ -191,7 +192,7 @@ export function Page() {
                     gap="4"
                   >
                     <Card.Root overflow="hidden" borderRadius="xl">
-                      <styled.img
+                      <CharacterImage
                         src={getCharacterProfileImageUrl(character.id)}
                         alt={character.displayLabel}
                         w="full"

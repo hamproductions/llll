@@ -5,6 +5,7 @@ import { Box, Grid, HStack, Stack, styled } from 'styled-system/jsx';
 import { createListCollection, Select } from '~/components/ui/select';
 import { Input } from '~/components/ui/input';
 import { Link } from '~/components/ui/link';
+import { CharacterImage } from '~/components/library/CharacterImage';
 import { Metadata } from '~/components/layout/Metadata';
 import { Text } from '~/components/ui/text';
 import { getCardImageUrl, getPicUrl } from '~/utils/assets';
@@ -122,6 +123,7 @@ export function Page() {
           {filteredCharacters.map((character) => (
             <Link key={character.id} href={`/characters/${character.id}`}>
               <Box
+                w="full"
                 overflow="hidden"
                 borderRadius="2xl"
                 borderWidth="1px"
@@ -147,7 +149,7 @@ export function Page() {
                     alignItems="center"
                     justifyContent="center"
                   >
-                    <styled.img
+                    <CharacterImage
                       src={getPicUrl(String(character.id), 'charaSymbol')}
                       alt={character.displayLabel}
                       w="64px"
