@@ -150,45 +150,48 @@ export function Page() {
 
         {selected ? (
           <styled.div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(240px, 320px) minmax(0, 1fr)',
-              gap: '16px',
-              alignItems: 'start',
-              height: 'calc(100dvh - 164px)',
-              minHeight: '380px',
-              minWidth: 0
-            }}
+            display="grid"
+            gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'minmax(240px, 320px) minmax(0, 1fr)' }}
+            gap="16px"
+            alignItems="start"
+            h={{ base: 'auto', md: 'calc(100dvh - 164px)' }}
+            minH="380px"
+            minW="0"
           >
-            <Box borderWidth="1px" borderColor="border.default" borderRadius="lg" overflow="hidden" bg="bg.subtle">
+            <Box
+              display={{ base: 'flex', md: 'block' }}
+              alignItems="center"
+              borderWidth="1px"
+              borderColor="border.default"
+              borderRadius="lg"
+              overflow="hidden"
+              bg="bg.subtle"
+            >
               {selected.coverPath ? (
                 <styled.img
                   src={getAssetUrl(selected.coverPath)}
                   alt={selected.title}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    maxWidth: '320px',
-                    aspectRatio: '1 / 1',
-                    objectFit: 'cover'
-                  }}
+                  display="block"
+                  w={{ base: '96px', md: 'full' }}
+                  maxW="320px"
+                  aspectRatio="1 / 1"
+                  objectFit="cover"
                 />
               ) : (
                 <styled.div
-                  style={{
-                    width: '100%',
-                    maxWidth: '320px',
-                    aspectRatio: '1 / 1',
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: 'var(--colors-bg-emphasized)'
-                  }}
+                  display="grid"
+                  placeItems="center"
+                  flexShrink="0"
+                  w={{ base: '96px', md: 'full' }}
+                  maxW="320px"
+                  aspectRatio="1 / 1"
+                  bg="bg.emphasized"
                 >
-                  <Text fontSize="4xl" fontWeight="black">BGM</Text>
+                  <Text fontSize={{ base: 'xl', md: '4xl' }} fontWeight="black">BGM</Text>
                 </styled.div>
               )}
-              <Stack gap="2" p="4">
-                <Text color="fg.muted" fontSize="sm">{selected.id} · {selected.category}</Text>
+              <Stack gap="2" p="4" minW="0">
+                <Text color="fg.muted" fontSize="sm" overflowWrap="anywhere">{selected.id} · {selected.category}</Text>
                 <Text fontSize="xl" fontWeight="black" lineClamp="2">{selected.title}</Text>
               </Stack>
             </Box>
@@ -200,9 +203,9 @@ export function Page() {
                 gap: '16px',
                 minWidth: 0,
                 minHeight: 0,
-                height: '100%',
                 overflow: 'hidden'
               }}
+              h={{ base: 'auto', md: 'full' }}
             >
               <Box borderWidth="1px" borderColor="border.default" borderRadius="lg" p="4" bg="bg.default">
                 <Stack gap="4">
@@ -250,6 +253,7 @@ export function Page() {
 
                   <styled.div
                     ref={listRef}
+                    maxH={{ base: '60dvh', md: 'none' }}
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
