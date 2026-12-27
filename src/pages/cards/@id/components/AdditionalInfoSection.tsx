@@ -55,11 +55,12 @@ export function AdditionalInfoSection(props: AdditionalInfoSectionProps) {
               p="3"
               gap="3"
               justifyContent="space-between"
+              flexWrap="wrap"
             >
               <Text fontSize="sm" fontWeight="medium" minW="0" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
                 {voice.name.replace(/^vo_card_\d+_/, '')}
               </Text>
-              <audio controls src={getCardAudioFile(cardId, voice.name)} style={{ flexShrink: 0 }}>
+              <audio controls src={getCardAudioFile(cardId, voice.name)} style={{ flexShrink: 0, maxWidth: '100%' }}>
                 Audio not supported
               </audio>
             </HStack>

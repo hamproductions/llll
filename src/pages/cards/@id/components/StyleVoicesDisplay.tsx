@@ -37,7 +37,7 @@ function StyleVoicesDisplay({ cardId, voices, title }: StyleVoicesDisplayProps) 
               </Text>
             </Box>
             {voice.voiceName && (
-              <audio controls src={getCardAudioFile(cardId, voice.voiceName)}>
+              <audio controls src={getCardAudioFile(cardId, voice.voiceName)} style={{ maxWidth: '100%' }}>
                 {t('media_controls.audio_not_supported')}
               </audio>
             )}
