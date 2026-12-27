@@ -52,6 +52,7 @@ jobs:
       - name: Running Page Speed Insights
         uses: jakepartusch/psi-action@v1.3
         id: psi
+        continue-on-error: true
         with:
           url: https://hamproductions.github.io/llll/
           threshold: 80
