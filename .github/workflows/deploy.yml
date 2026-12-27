@@ -1,53 +1,41 @@
 name: Deploy Github Pages
 
 on:
-  push:
-    branches: main
+  workflow_dispatch:
+
+env:
+  MASTER_DATA_REF: 798a0376cf0765cddf856d3607466c8b2ecd1b41
+  SITE_DATA_REF: 15fe43f07ac251feda1e23108ee9da362752b558
+
 jobs:
-  # Build job
-  build:
-    name: Build Project
+  deploy:
+    name: Build and Deploy Project
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v3
       - name: Install Dependencies
         uses: ./.github/composite-actions/setup
-      - name: Build
-        run: PUBLIC_ENV__BASE_URL=/llll-chart bun run ci:build
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist/client
-
-    # <Not provided for brevity>
-    # At a minimum this job should upload artifacts using actions/upload-pages-artifact
-
-  # Deploy job
-  deploy:
-    # Add a dependency to the build job
-    needs: build
-
-    # Grant GITHUB_TOKEN the permissions required to make a Pages deployment
-    permissions:
-      pages: write # to deploy to Pages
-      id-token: write # to verify the deployment originates from an appropriate source
-
-    # Deploy to the github-pages environment
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    # Specify runner + deployment step
-
-    outputs:
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4 # or specific "vX.X.X" version tag for this action
+      - name: Restore game data
+        run: |
+          git init -q /tmp/master
+          git -C /tmp/master fetch -q --depth 1 https://github.com/vertesan/link-like-diff.git $MASTER_DATA_REF
+          git -C /tmp/master checkout -q FETCH_HEAD
+          git init -q /tmp/site
+          git -C /tmp/site fetch -q --depth 1 https://github.com/${{ github.repository }}.git $SITE_DATA_REF
+          git -C /tmp/site checkout -q FETCH_HEAD
+          bun run restore-data /tmp/master /tmp/site
+      - name: Deploy
+        env:
+          PUBLIC_ENV__GCS_BASE_URL: https://storage.googleapis.com/llll-card
+        run: |
+          git config --global user.email "ci@ham-san.net"
+          git config --global user.name "HamBot CI"
+          git remote set-url origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          bun run deploy
 
   lighthouse:
     runs-on: ubuntu-latest
@@ -57,13 +45,13 @@ jobs:
       - name: Audit URLs using Lighthouse
         uses: treosh/lighthouse-ci-action@v11
         with:
-          urls: ${{ needs.deploy.outputs.url }}
+          urls: https://hamproductions.github.io/llll/
           budgetPath: ./budget.json # test performance budgets
           temporaryPublicStorage: true
       - name: Running Page Speed Insights
         uses: jakepartusch/psi-action@v1.3
         id: psi
         with:
-          url: ${{ needs.deploy.outputs.url }}
+          url: https://hamproductions.github.io/llll/
           threshold: 80
           strategy: desktop
